@@ -37,10 +37,19 @@ export function clasificarCorreo(correo: string | null | undefined): TipoCorreo 
 }
 
 /** Huella del contenido exacto: la aprobación vale solo para este texto y este destinatario. */
-export function hashMensaje(destinatario: string, asunto: string, texto: string): string {
-  return createHash("sha256")
-    .update(`${destinatario.trim().toLowerCase()}\n${asunto}\n${texto}`)
-    .digest("hex");
+export function hashMensaje(
+  destinatario: string,
+  asunto: string,
+  texto: string,
+  imagenes: { contenido: Buffer }[] = []
+): string {
+  const h = createHash("sha256").update(
+    `${destinatario.trim().toLowerCase()}\n${asunto}\n${texto}`
+  );
+  // La imagen también se aprueba: otra captura exige otra aprobación.
+  for (const i of imagenes)
+    h.update("\n").update(createHash("sha256").update(i.contenido).digest());
+  return h.digest("hex");
 }
 
 /** Clave de idempotencia: un mismo mensaje no sale dos veces, aunque se reintente. */

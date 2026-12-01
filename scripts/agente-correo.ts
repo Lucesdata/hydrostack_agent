@@ -30,7 +30,11 @@ import {
   leerProceso,
   prioridadDeObjeto,
 } from "@/src/lib/agent/email/secop-abierto";
-import { construirPrimerCorreo, construirRespuestaInteres } from "@/src/lib/agent/email/mensajes";
+import {
+  construirPrimerCorreo,
+  construirRespuestaInteres,
+  type CapturaFicha,
+} from "@/src/lib/agent/email/mensajes";
 import {
   claveIdempotencia,
   clasificarCorreo,
@@ -45,6 +49,17 @@ const DIR = path.resolve(".local/agente");
 const BORRADORES = path.join(DIR, "borradores");
 const REGISTRO = path.join(DIR, "envios.jsonl");
 const BAJAS = path.join(DIR, "bajas.txt");
+/** Capturas de la Ficha Viva por proceso: `<id>.jpg` y `<id>.json` con la fecha. */
+const CAPTURAS = path.resolve("docs/agent/capturas");
+
+function leerCaptura(procesoId: string): CapturaFicha | undefined {
+  const jpg = path.join(CAPTURAS, `${procesoId}.jpg`);
+  const meta = path.join(CAPTURAS, `${procesoId}.json`);
+  if (!existsSync(jpg) || !existsSync(meta)) return undefined;
+  const { fecha } = JSON.parse(readFileSync(meta, "utf8")) as { fecha?: string };
+  if (!fecha) return undefined;
+  return { contenido: readFileSync(jpg), fecha };
+}
 /** Competidores: contratos firmados desde esta fecha. */
 const DESDE_COMPETIDORES = "2022-01-01";
 
@@ -140,7 +155,7 @@ async function construir(
   );
   let m: MensajeCorreo;
   if (finalidad === "inicial") {
-    m = construirPrimerCorreo(proceso, empresa, antecedentes);
+    m = construirPrimerCorreo(proceso, empresa, antecedentes, leerCaptura(procesoId));
   } else {
     if (!clave)
       throw new Error("Falta --clave (palabra del objeto para buscar competidores, p. ej. PTAP)");
@@ -178,7 +193,13 @@ function guardarBorrador(b: Borrador, m: MensajeCorreo, tipoCorreo: string, avis
     `${base}.txt`,
     `Para: ${b.destinatario} (${tipoCorreo})\n${aviso}Asunto: ${m.asunto}\n\n${m.texto}\n`
   );
-  writeFileSync(`${base}.html`, m.html);
+  // Vista previa: la imagen `cid:` se copia al lado para que el navegador la muestre.
+  let html = m.html;
+  for (const i of m.imagenes ?? []) {
+    writeFileSync(`${base}.${i.filename}`, i.contenido);
+    html = html.replace(`cid:${i.contentId}`, path.basename(`${base}.${i.filename}`));
+  }
+  writeFileSync(`${base}.html`, html);
   return `${base}.json`;
 }
 
@@ -193,10 +214,15 @@ async function preparar(
     try {
       const { m, destinatario, tipoCorreo, identidadCoincide, nombresEnContratos } =
         await construir(finalidad, procesoId, nit, clave, pruebaPara);
-      const aviso = identidadCoincide
+      const conCaptura = m.imagenes?.length
         ? ""
-        : `REVISAR IDENTIDAD: los contratos citados figuran como «${nombresEnContratos.join("», «")}»\n`;
-      const hash = hashMensaje(destinatario, m.asunto, m.texto);
+        : "SIN CAPTURA de la ficha (falta docs/agent/capturas/<id>.jpg)\n";
+      const aviso =
+        conCaptura +
+        (identidadCoincide
+          ? ""
+          : `REVISAR IDENTIDAD: los contratos citados figuran como «${nombresEnContratos.join("», «")}»\n`);
+      const hash = hashMensaje(destinatario, m.asunto, m.texto, m.imagenes);
       const archivo = guardarBorrador(
         {
           finalidad,
@@ -238,7 +264,7 @@ async function enviar(
     b.clave,
     b.pruebaPara
   );
-  const hashActual = hashMensaje(destinatario, m.asunto, m.texto);
+  const hashActual = hashMensaje(destinatario, m.asunto, m.texto, m.imagenes);
   const clave = claveIdempotencia(
     b.procesoId,
     b.nit,

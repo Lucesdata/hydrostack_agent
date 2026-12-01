@@ -242,3 +242,37 @@ describe("identidad y recortes", () => {
     ).toBe("CONDUCCIÓN DE AGUA POTABLE DESDE EL TANQUE LA SIERRA…");
   });
 });
+
+describe("captura de la Ficha Viva en el correo", () => {
+  const captura = { contenido: Buffer.from("jpg-falso"), fecha: "1 de diciembre de 2026" };
+
+  it("inserta la imagen enlazada a la ficha antes de los antecedentes, con su fecha", async () => {
+    const { construirPrimerCorreo, CID_CAPTURA } = await import("@/src/lib/agent/email/mensajes");
+    const m = construirPrimerCorreo(proceso, empresa, [antecedente], captura);
+    expect(m.imagenes).toHaveLength(1);
+    expect(m.imagenes?.[0].contentId).toBe(CID_CAPTURA);
+    const iImg = m.html.indexOf(`src="cid:${CID_CAPTURA}"`);
+    expect(iImg).toBeGreaterThan(0);
+    expect(iImg).toBeLessThan(m.html.indexOf("Por qué pensamos"));
+    expect(m.html).toContain(`<a href="${proceso.urlFicha}"><img`);
+    expect(m.html).toContain("Vista de la Ficha Viva el 1 de diciembre de 2026");
+    // El texto plano no cambia: la imagen es solo del HTML.
+    expect(m.texto).toBe(construirPrimerCorreo(proceso, empresa, [antecedente]).texto);
+  });
+
+  it("sin captura no hay imagen", async () => {
+    const { construirPrimerCorreo } = await import("@/src/lib/agent/email/mensajes");
+    const m = construirPrimerCorreo(proceso, empresa, [antecedente]);
+    expect(m.imagenes).toBeUndefined();
+    expect(m.html).not.toContain("cid:");
+  });
+
+  it("otra imagen exige otra aprobación", () => {
+    const sin = hashMensaje("a@x.co", "s", "t");
+    const con = hashMensaje("a@x.co", "s", "t", [{ contenido: Buffer.from("uno") }]);
+    const otra = hashMensaje("a@x.co", "s", "t", [{ contenido: Buffer.from("dos") }]);
+    expect(con).not.toBe(sin);
+    expect(otra).not.toBe(con);
+    expect(hashMensaje("a@x.co", "s", "t", [])).toBe(sin);
+  });
+});

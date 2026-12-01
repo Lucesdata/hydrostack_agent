@@ -55,12 +55,32 @@ function escapar(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function aHtml(texto: string): string {
+function aHtml(texto: string, insertar?: { antesDe: string; html: string }): string {
   const parrafos = texto.split(/\n{2,}/).map((p) => {
     const conEnlaces = escapar(p).replace(/(https:\/\/[^\s<]+)/g, (u) => `<a href="${u}">${u}</a>`);
-    return `<p style="margin:0 0 14px">${conEnlaces.replace(/\n/g, "<br>")}</p>`;
+    const html = `<p style="margin:0 0 14px">${conEnlaces.replace(/\n/g, "<br>")}</p>`;
+    return insertar && p.startsWith(insertar.antesDe) ? insertar.html + html : html;
   });
   return `<!doctype html><html lang="es"><body style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.5;color:#0f172a;max-width:600px;margin:0 auto;padding:16px">${parrafos.join("")}</body></html>`;
+}
+
+/** Identificador de la captura dentro del correo (`cid:`). */
+export const CID_CAPTURA = "ficha-viva";
+
+/** Captura de la Ficha Viva que va dentro del correo, enlazada a la ficha. */
+export interface CapturaFicha {
+  contenido: Buffer;
+  /** Día de la captura en Colombia, «1 de diciembre de 2026». */
+  fecha: string;
+}
+
+function htmlCaptura(p: ProcesoCorreo, c: CapturaFicha): string {
+  const alt = escapar(`Ficha Viva del proceso ${p.referencia} en AquaLicita`);
+  return (
+    `<p style="margin:0 0 6px"><a href="${escapar(p.urlFicha)}">` +
+    `<img src="cid:${CID_CAPTURA}" alt="${alt}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:1px solid #cbd5e1;border-radius:8px"></a></p>` +
+    `<p style="margin:0 0 14px;font-size:12px;color:#475569">Vista de la Ficha Viva el ${escapar(c.fecha)}. Pulse la imagen para abrirla; las fechas y el estado pueden cambiar.</p>`
+  );
 }
 
 export const AVISO_GRATUITO =
@@ -120,7 +140,8 @@ function lineaAntecedentes(a: AntecedenteCorreo[]): string {
 export function construirPrimerCorreo(
   p: ProcesoCorreo,
   e: EmpresaCorreo,
-  antecedentes: AntecedenteCorreo[]
+  antecedentes: AntecedenteCorreo[],
+  captura?: CapturaFicha
 ): MensajeCorreo {
   if (antecedentes.length === 0)
     throw new Error("Sin antecedentes públicos no hay motivo para escribir a la empresa");
@@ -137,7 +158,15 @@ export function construirPrimerCorreo(
     `La evaluación del agente es orientativa; la decisión oficial es de la entidad contratante.`,
     PIE,
   ].join("\n\n");
-  return { asunto, texto, html: aHtml(texto) };
+  if (!captura) return { asunto, texto, html: aHtml(texto) };
+  return {
+    asunto,
+    texto,
+    html: aHtml(texto, { antesDe: "Por qué pensamos", html: htmlCaptura(p, captura) }),
+    imagenes: [
+      { contentId: CID_CAPTURA, filename: `ficha-${p.id}.jpg`, contenido: captura.contenido },
+    ],
+  };
 }
 
 /** Respuesta cuando la empresa contesta con interés. */

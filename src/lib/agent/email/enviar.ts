@@ -40,6 +40,15 @@ export async function enviarCorreoAgente(
         text: m.texto,
         html: m.html,
         headers: { "List-Unsubscribe": `<${baja}>` },
+        ...(m.imagenes?.length
+          ? {
+              attachments: m.imagenes.map((i) => ({
+                filename: i.filename,
+                content: i.contenido,
+                contentId: i.contentId,
+              })),
+            }
+          : {}),
       },
       { idempotencyKey: claveIdempotencia }
     );

@@ -53,8 +53,16 @@ export interface CompetidorHistorico {
   ultimoAnio: number | null;
 }
 
+export interface ImagenCorreo {
+  contentId: string;
+  filename: string;
+  contenido: Buffer;
+}
+
 export interface MensajeCorreo {
   asunto: string;
   texto: string;
   html: string;
+  /** Imágenes insertadas en el HTML con `cid:`. */
+  imagenes?: ImagenCorreo[];
 }
