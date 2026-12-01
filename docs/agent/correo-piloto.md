@@ -12,7 +12,7 @@ los mensajes.
 
 | # | Paso | Por qué | Cómo comprobarlo |
 |---|---|---|---|
-| 1 | **Crear el buzón `agente@aqualicita.com`** | `aqualicita.com` **no tiene registro MX** (comprobado el 2026-12-01): hoy las respuestas de las empresas se perderían. La raíz quedó libre para correo humano a propósito (runbook de correo, «Decisión 0») | Enviar un correo de prueba desde Gmail a `agente@` y verlo llegar |
+| 1 | **Crear el buzón `agente@aqualicita.com`** — *DNS hecho el 2026-12-01: MX `mx1/mx2.improvmx.com` (10/20) y TXT `v=spf1 include:spf.improvmx.com ~all` en la raíz (Vercel, ids `rec_e7396808…`, `rec_60fc252f…`, `rec_2fc01122…`). Falta: cuenta de ImprovMX con alias `agente` → Gmail del propietario y prueba de entrega.* | `aqualicita.com` **no tiene registro MX** (comprobado el 2026-12-01): hoy las respuestas de las empresas se perderían. La raíz quedó libre para correo humano a propósito (runbook de correo, «Decisión 0») | Enviar un correo de prueba desde Gmail a `agente@` y verlo llegar |
 | 2 | **Verificar `aqualicita.com` en Resend** para enviar como `agente@aqualicita.com` | Hoy solo están verificados `cuenta.` y `alertas.`. Resend añade registros DKIM y un subdominio de retorno; no toca el MX del buzón | Resend muestra el dominio como *Verified* |
 | 3 | **Crear una clave de Resend solo de envío** para ese dominio y guardarla en tu `.env.local` como `AGENTE_RESEND_KEY` | El agente usa clave y remitente propios: una queja de spam aquí no debe afectar a los correos de alta | `AGENTE_RESEND_KEY` presente en `.env.local` (nunca en git) |
 
