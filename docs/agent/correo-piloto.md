@@ -49,6 +49,9 @@ AQ_AGENT_EMAIL_ENABLED=1 npm run agente:correo -- enviar --borrador <archivo.jso
 npm run agente:correo -- responder --proceso CO1.REQ.11443426 --nit 800190821 --clave "PTAP|PLANTA DE TRATAMIENTO DE AGUA POTABLE"
 AQ_AGENT_EMAIL_ENABLED=1 npm run agente:correo -- enviar --borrador <archivo.json> --aprobar <hash>
 
+# Prueba: el mismo mensaje, pero a tu correo y con «[PRUEBA]» en el asunto
+npm run agente:correo -- preparar --proceso CO1.REQ.11443426 --nits 800190821 --prueba tu@correo.com
+
 # Si alguien responde BAJA
 npm run agente:correo -- baja --correo <dirección>
 

@@ -5,6 +5,9 @@
  *   npm run agente:correo -- responder --proceso CO1.REQ.11443426 --nit 800190821 --clave PTAP
  *   npm run agente:correo -- enviar    --borrador <archivo> --aprobar <hash> [--personal-revisado] [--identidad-revisada]
  *   npm run agente:correo -- baja      --correo comercial@empresa.com
+ *
+ * Prueba: `preparar` o `responder` con `--prueba tu@correo.com` arma el mismo mensaje
+ * de la empresa pero lo dirige a ese correo, con «[PRUEBA]» en el asunto.
  *   npm run agente:correo -- estado
  *
  * `preparar` y `responder` solo leen datos abiertos y escriben borradores en
@@ -30,6 +33,7 @@ import {
 import { construirPrimerCorreo, construirRespuestaInteres } from "@/src/lib/agent/email/mensajes";
 import {
   claveIdempotencia,
+  clasificarCorreo,
   hashMensaje,
   mismaRazonSocial,
   puedeEnviar,
@@ -50,6 +54,8 @@ interface Borrador {
   procesoId: string;
   nit: string;
   clave?: string;
+  /** Si existe, el mensaje va a esta dirección (la del operador) y no a la empresa. */
+  pruebaPara?: string;
   destinatario: string;
   hash: string;
   preparadoEn: string;
@@ -101,7 +107,8 @@ async function construir(
   finalidad: Finalidad,
   procesoId: string,
   nit: string,
-  clave?: string
+  clave?: string,
+  pruebaPara?: string
 ): Promise<{
   m: MensajeCorreo;
   destinatario: string;
@@ -145,10 +152,15 @@ async function construir(
       Number(DESDE_COMPETIDORES.slice(0, 4))
     );
   }
+  if (pruebaPara) {
+    if (clasificarCorreo(pruebaPara) === "invalido")
+      throw new Error("--prueba no es una dirección válida");
+    m = { ...m, asunto: `[PRUEBA] ${m.asunto}` };
+  }
   return {
     m,
-    destinatario: empresa.correo,
-    tipoCorreo: empresa.tipoCorreo,
+    destinatario: pruebaPara ?? empresa.correo,
+    tipoCorreo: pruebaPara ? "prueba" : empresa.tipoCorreo,
     proceso,
     identidadCoincide,
     nombresEnContratos,
@@ -157,7 +169,10 @@ async function construir(
 
 function guardarBorrador(b: Borrador, m: MensajeCorreo, tipoCorreo: string, aviso: string): string {
   mkdirSync(BORRADORES, { recursive: true });
-  const base = path.join(BORRADORES, `${b.procesoId}__${b.nit}__${b.finalidad}`);
+  const base = path.join(
+    BORRADORES,
+    `${b.procesoId}__${b.nit}__${b.finalidad}${b.pruebaPara ? "__prueba" : ""}`
+  );
   writeFileSync(`${base}.json`, JSON.stringify(b, null, 2));
   writeFileSync(
     `${base}.txt`,
@@ -167,11 +182,17 @@ function guardarBorrador(b: Borrador, m: MensajeCorreo, tipoCorreo: string, avis
   return `${base}.json`;
 }
 
-async function preparar(finalidad: Finalidad, procesoId: string, nits: string[], clave?: string) {
+async function preparar(
+  finalidad: Finalidad,
+  procesoId: string,
+  nits: string[],
+  clave?: string,
+  pruebaPara?: string
+) {
   for (const nit of nits) {
     try {
       const { m, destinatario, tipoCorreo, identidadCoincide, nombresEnContratos } =
-        await construir(finalidad, procesoId, nit, clave);
+        await construir(finalidad, procesoId, nit, clave, pruebaPara);
       const aviso = identidadCoincide
         ? ""
         : `REVISAR IDENTIDAD: los contratos citados figuran como «${nombresEnContratos.join("», «")}»\n`;
@@ -182,6 +203,7 @@ async function preparar(finalidad: Finalidad, procesoId: string, nits: string[],
           procesoId,
           nit,
           clave,
+          pruebaPara,
           destinatario,
           hash,
           preparadoEn: new Date().toISOString(),
@@ -213,10 +235,16 @@ async function enviar(
     b.finalidad,
     b.procesoId,
     b.nit,
-    b.clave
+    b.clave,
+    b.pruebaPara
   );
   const hashActual = hashMensaje(destinatario, m.asunto, m.texto);
-  const clave = claveIdempotencia(b.procesoId, b.nit, b.finalidad, hashActual);
+  const clave = claveIdempotencia(
+    b.procesoId,
+    b.nit,
+    b.pruebaPara ? `${b.finalidad}-prueba` : b.finalidad,
+    hashActual
+  );
   const previos = leerRegistro().filter((r) => r.clave === clave);
   const veredicto = puedeEnviar({
     banderaActiva: process.env.AQ_AGENT_EMAIL_ENABLED === "1",
@@ -228,7 +256,8 @@ async function enviar(
     suprimido: suprimido(destinatario),
     yaEnviado: previos.some((r) => r.estado === "enviado"),
     envioAmbiguo: previos.some((r) => r.estado === "ambiguo"),
-    tipoCorreo: tipoCorreo as never,
+    // En una prueba el destinatario es el propio operador: no hay dato personal de terceros.
+    tipoCorreo: (b.pruebaPara ? "generico" : tipoCorreo) as never,
     personalRevisado,
     identidadCoincide,
     identidadRevisada,
@@ -265,10 +294,18 @@ async function main() {
       req(a, "proceso"),
       req(a, "nits")
         .split(",")
-        .map((x) => x.trim())
+        .map((x) => x.trim()),
+      undefined,
+      typeof a.prueba === "string" ? a.prueba : undefined
     );
   if (cmd === "responder")
-    return preparar("respuesta", req(a, "proceso"), [req(a, "nit")], req(a, "clave"));
+    return preparar(
+      "respuesta",
+      req(a, "proceso"),
+      [req(a, "nit")],
+      req(a, "clave"),
+      typeof a.prueba === "string" ? a.prueba : undefined
+    );
   if (cmd === "enviar")
     return enviar(
       req(a, "borrador"),
