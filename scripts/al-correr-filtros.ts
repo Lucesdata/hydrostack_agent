@@ -1,7 +1,7 @@
 /**
  * Corrida del motor de filtros (SDD Fase 4).
  *
- *   npm run al:filtros                 # solo procesos abiertos
+ *   npm run al:filtros                 # solo lo que recibe ofertas hoy
  *   npm run al:filtros -- --todos      # cualquier estado
  *
  * Es lo que invocará la etapa correspondiente del despachador `tick` (V-F-5:
@@ -15,7 +15,7 @@ import { podarDescartes, DIAS_RETENCION } from "@/src/lib/al/matching/registrar-
 
 async function main() {
   const todos = process.argv.includes("--todos");
-  const r = await correrFiltrosActivos(todos ? { estado: null, limit: 5000 } : {});
+  const r = await correrFiltrosActivos(todos ? { universo: "todos", limit: 5000 } : {});
 
   console.log(`Filtros activos: ${r.filtros}`);
   for (const f of r.porFiltro) {

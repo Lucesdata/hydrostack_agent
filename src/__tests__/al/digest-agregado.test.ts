@@ -94,6 +94,9 @@ describe("renderDigestAgregado — tope por sección", () => {
     // enlace de baja usa el mismo dominio y va siempre. Lo que importa es que el
     // recorte no prometa un reporte que no existe.
     expect(d.html).not.toContain("y 5 más en el reporte completo");
+    // Tampoco la versión de texto: era la que lo seguía prometiendo.
+    expect(d.text).toContain("y 5 más");
+    expect(d.text).not.toContain("reporte completo");
   });
 });
 
@@ -110,7 +113,23 @@ describe("renderDigestAgregado — contenido", () => {
       USUARIO,
       REPORTE
     );
-    expect(d.subject).toBe("AquaLicita: 2 adendas, 1 nueva");
+    // «cambios», no «adendas»: el evento es un cambio detectado en los datos del
+    // SECOP (casi siempre el estado), no una adenda oficial publicada.
+    expect(d.subject).toBe("AquaLicita: 2 cambios, 1 nueva");
+    expect(d.subject).not.toMatch(/adenda/i);
+  });
+
+  it("un solo cambio va en singular", () => {
+    const d = renderDigestAgregado(novedades({ adendas: [adenda(1)] }), USUARIO, null);
+    expect(d.subject).toBe("AquaLicita: 1 cambio");
+  });
+
+  it("el pie no afirma tener filtros a quien solo tiene perfil", () => {
+    const d = renderDigestAgregado(novedades(), USUARIO, null, [
+      { proceso: { nombre: "P", referencia: "R", entidad: "E", url: null } } as never,
+    ]);
+    expect(d.html).not.toContain("porque tienes filtros activos");
+    expect(d.html).toContain("Darme de baja");
   });
 
   it("escapa el HTML del contenido de la fuente", () => {

@@ -2,8 +2,8 @@
  * Universo de candidatos para un filtro de usuario (SDD §6.3).
  *
  * **SQL acota el universo; NO aplica ningún criterio del usuario.** La consulta
- * solo restringe por estado del proceso y borrado lógico, que son alcance, no
- * criterio. Entidad, zona, modalidad, cuantía, texto y UNSPSC los decide entero
+ * solo restringe a lo que recibe ofertas hoy (`condicionAbierto()`) y al borrado
+ * lógico, que son alcance, no criterio. Entidad, zona, modalidad, cuantía, texto y UNSPSC los decide entero
  * `evaluarFiltro`.
  *
  * Dos razones, y las dos se aprendieron a golpes en este módulo:
@@ -21,7 +21,7 @@
  *    separen, y el síntoma de que se separen vuelve a ser silencio.
  *
  * El coste es despreciable: la red sectorial ya se aplicó en ingesta, así que el
- * universo abierto son ~550 procesos, no 90.000.
+ * universo que recibe ofertas son ~120 procesos (2026-12-01), no 90.000.
  *
  * Política de fallback (adelgazamiento de raw_record): igual que `recientes.ts`
  * y a diferencia de `db-search.ts`, esta consulta NO hace `coalesce` al
@@ -32,16 +32,26 @@
  * hay usuarios viendo resultados degradados mientras tanto.
  */
 
-import { and, eq, isNull, sql, type SQL } from "drizzle-orm";
+import { eq, isNull, sql, type SQL } from "drizzle-orm";
 import { db } from "@/src/lib/db/client";
 import { proceso } from "@/src/lib/db/schema/hechos";
 import { entidad } from "@/src/lib/db/schema/catalogos";
 import { UNSPSC_PREFIX } from "@/src/lib/secop/ingest-net";
+import { condicionAbierto } from "@/src/lib/secop/agregados";
 import type { ProcesoEvaluable } from "./tipos";
 
 export interface OpcionesBusqueda {
-  /** Estado del proceso. `null` = cualquiera. Por defecto solo lo que sigue abierto. */
-  estado?: string | null;
+  /**
+   * `"recibe_ofertas"` (por defecto) = `condicionAbierto()`: estado abierto y
+   * recepción vigente en Colombia, el mismo universo de la vitrina, el mapa y el
+   * matching del perfil. `"todos"` = sin acotar (solo para el script `--todos`).
+   *
+   * Hasta el 2026-12-01 era `estado_actual = 'Abierto'`: medido ese día, 601
+   * procesos y ninguno recibía ofertas, porque los que reciben vienen como
+   * «Publicado». Los filtros no producían una coincidencia nueva desde el
+   * 2026-09-20.
+   */
+  universo?: "recibe_ofertas" | "todos";
   limit?: number;
 }
 
@@ -58,11 +68,11 @@ export interface ResultadoBusqueda {
 }
 
 export async function buscarCandidatos(opts: OpcionesBusqueda = {}): Promise<ResultadoBusqueda> {
-  const estado = opts.estado === undefined ? "Abierto" : opts.estado;
   const limite = opts.limit ?? LIMITE_DEFECTO;
 
-  const condiciones: SQL[] = [isNull(proceso.deletedAt)];
-  if (estado !== null) condiciones.push(eq(proceso.estadoActual, estado));
+  // `condicionAbierto()` ya incluye `deleted_at IS NULL`.
+  const condicion: SQL | undefined =
+    opts.universo === "todos" ? isNull(proceso.deletedAt) : condicionAbierto();
 
   const rows = await db
     .select({
@@ -78,7 +88,7 @@ export async function buscarCandidatos(opts: OpcionesBusqueda = {}): Promise<Res
     })
     .from(proceso)
     .leftJoin(entidad, eq(entidad.id, proceso.entidadId))
-    .where(and(...condiciones))
+    .where(condicion)
     .limit(limite);
 
   const items = rows.map((r) => ({
