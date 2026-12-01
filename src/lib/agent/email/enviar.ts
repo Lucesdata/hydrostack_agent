@@ -7,10 +7,12 @@ import type { MensajeCorreo } from "./tipos";
  * debe dañar la entrega de los correos de cuenta.
  *
  *   AGENTE_RESEND_KEY   clave de Resend con permiso de envío para el dominio del remitente
- *   AGENTE_EMAIL_FROM   por defecto «AquaLicita Agente <agente@aqualicita.com>»
+ *   AGENTE_EMAIL_FROM   por defecto «AquaLicita Agente <agente@novedades.aqualicita.com>»: el plan
+ *                       gratuito de Resend no admite verificar la raíz (límite de dominios), y
+ *                       `novedades.` ya está verificado (decisión del propietario, 2026-12-01)
  *   AGENTE_REPLY_TO     por defecto agente@aqualicita.com (debe existir el buzón)
  */
-export const REMITENTE_POR_DEFECTO = "AquaLicita Agente <agente@aqualicita.com>";
+export const REMITENTE_POR_DEFECTO = "AquaLicita Agente <agente@novedades.aqualicita.com>";
 export const RESPONDER_A_POR_DEFECTO = "agente@aqualicita.com";
 
 export type ResultadoEnvio =
