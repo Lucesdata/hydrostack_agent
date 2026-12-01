@@ -1,0 +1,40 @@
+{
+  "run_id": "ag01-poc-2026-12-01",
+  "fecha_consulta": "2026-12-01",
+  "zona": "America/Bogota",
+  "base_repositorio": "4b295c0e080866dbc9fcb141512e704183c4404a",
+  "proceso": "CO1.REQ.11443426",
+  "estado_proceso_agente": "OPEN_VERIFIED",
+  "fuentes": {
+    "datos_gov_co_soda": { "consultas": 14, "conjuntos": ["p6dx-8zbt", "jbjy-vk9h", "dmgg-8hin"], "errores": 1, "nota_error": "columna inexistente en dmgg-8hin; consulta corregida" },
+    "catalogo_socrata": { "consultas": 1 },
+    "busqueda_web": { "consultas": 10, "nit_confirmados": 0, "sitios_corporativos_confirmados": 0 },
+    "aqualicita_produccion": { "peticiones_get": 3 },
+    "secop_portal": { "peticiones": 2, "http_403": 2 },
+    "base_viva_sql": { "consultas": 0 }
+  },
+  "universo": {
+    "nit_unidos": 28,
+    "contratos_agua_descargados": 115,
+    "consorcios_excluidos": "sí (no contados)",
+    "personas_naturales_incluidas": 0,
+    "campos_representante_legal_leidos": 0
+  },
+  "candidatas": {
+    "objetivo": 10,
+    "obtenidas": 10,
+    "nivel_identidad": { "E2": 10, "E1_confirmada_fuera_de_secop": 0 }
+  },
+  "evaluaciones": {
+    "realizadas": 3,
+    "veredictos": { "INSUFFICIENT_INFORMATION": 3 },
+    "requisitos_identificados": 0,
+    "coverage_unknown": true
+  },
+  "evidencias": { "total": 69, "oficiales_verificadas": 58, "oficiales_no_verificadas": 1, "inferencias_no_verificadas": 10 },
+  "borradores": { "correo": 3, "whatsapp": 3, "enviados": 0 },
+  "llm": { "llamadas": 0, "tokens": 0 },
+  "coste_directo_cop": 0,
+  "duracion": "no medida con precisión; ~45 min de reloj, incluida la redacción",
+  "revision_humana": "pendiente"
+}
