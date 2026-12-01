@@ -5,6 +5,7 @@ import type {
   MensajeCorreo,
   ProcesoCorreo,
 } from "./tipos";
+import { fraseLegible, nombrePropio, sinAlcancesDeInterventoria } from "./texto";
 
 /**
  * Plantillas del piloto de correo. Puras: el mismo dato da el mismo texto, y
@@ -105,10 +106,12 @@ const sinTildes = (x: string) =>
 
 function lineaAntecedentes(a: AntecedenteCorreo[]): string {
   const items = a.slice(0, 3).map((x) => {
-    const repetido = x.departamento && sinTildes(x.entidad).includes(sinTildes(x.departamento));
+    const entidad = nombrePropio(x.entidad);
+    const repetido = x.departamento && sinTildes(entidad).includes(sinTildes(x.departamento));
     const lugar = x.departamento && !repetido ? `, ${x.departamento}` : "";
     const anio = x.anio ? `, ${x.anio}` : "";
-    return `- ${recortar(x.objeto, 320)} (${x.entidad}${lugar}${anio}; contrato ${x.idContrato})`;
+    const que = recortar(sinAlcancesDeInterventoria(fraseLegible(x.objeto)), 210);
+    return `- ${que} (${entidad}${lugar}${anio}; contrato ${x.idContrato})`;
   });
   return items.join("\n");
 }
@@ -123,9 +126,9 @@ export function construirPrimerCorreo(
     throw new Error("Sin antecedentes públicos no hay motivo para escribir a la empresa");
   const asunto = `${p.referencia}: ${p.tipoContrato.toLowerCase()} en ${p.municipio} (${p.departamento}) — oportunidad para ${e.razonSocial}`;
   const texto = [
-    `Buenos días, equipo de ${e.razonSocial}:`,
+    `Buen día, equipo de ${e.razonSocial}:`,
     `Le escribe el agente de AquaLicita, una plataforma que analiza la contratación pública de agua y saneamiento en Colombia a partir de SECOP II.`,
-    `Hemos encontrado un proceso abierto en el que su empresa podría participar:\n\n${p.referencia} · ${p.entidad} (${p.municipio}, ${p.departamento})\n${p.objeto.trim().replace(/\s+/g, " ")}\n${lineaProceso(p)}.\n${lineaCierre(p)}`,
+    `Hemos encontrado un proceso abierto en el que su empresa podría participar:\n\n${p.referencia} · ${nombrePropio(p.entidad)} (${p.municipio}, ${p.departamento})\n${fraseLegible(p.objeto)}\n${lineaProceso(p)}.\n${lineaCierre(p)}`,
     `Por qué pensamos en ustedes: SECOP II registra a su empresa con contratos relacionados:\n${lineaAntecedentes(antecedentes)}`,
     `Todavía no hemos analizado el pliego, así que no podemos decirle si cumple los requisitos. Si le interesa, responda a este correo y el agente revisa el pliego por usted: le dirá qué requisitos cumple, qué le falta y qué empresas suelen ganar procesos parecidos.`,
     `Ficha del proceso en AquaLicita: ${p.urlFicha}` +
@@ -157,7 +160,7 @@ export function construirRespuestaInteres(
     : `Quién suele ganar procesos parecidos: no encontramos en SECOP II suficientes adjudicaciones comparables para darle una lista fiable.`;
   const texto = [
     `Gracias por responder, equipo de ${e.razonSocial.replace(/\.$/, "")}.`,
-    `Esto es lo que el agente hace por ustedes en el proceso ${p.referencia} (${p.entidad}):`,
+    `Esto es lo que el agente hace por ustedes en el proceso ${p.referencia} (${nombrePropio(p.entidad)}):`,
     `1. Revisa el pliego. Nosotros lo obtenemos de SECOP II; si ya lo tienen descargado, pueden adjuntarlo en la respuesta y lo tendremos antes.\n2. Les dice qué requisitos cumplen según sus contratos públicos y qué les falta: experiencia, equipo, indicadores, RUP y documentos.\n3. Les explica cómo se asigna el puntaje y en qué puntos su propuesta sería más débil.`,
     `No podemos prometerles la adjudicación: eso depende de la evaluación de la entidad y de las demás propuestas. Sí podemos decirles con claridad dónde están.`,
     bloqueCompetidores,
