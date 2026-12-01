@@ -62,12 +62,6 @@ const GRUPOS_CUENTA = [
 // licitaciones: uno es informativo y el otro la guía de participación.
 const ENLACES_PORTADA = [
   {
-    href: "/gemelos-digitales",
-    route: "/gemelos-digitales",
-    label: "Gemelos digitales",
-    extra: true,
-  },
-  {
     href: "/licitaciones/como-participar",
     route: "/licitaciones/como-participar",
     label: "Cómo funciona",
@@ -539,7 +533,10 @@ export default function Navbar() {
 
   const isActive = (item) => path.startsWith(item.route);
   // El hero de portada y la ficha comparten la superficie oscura.
-  const oscura = path === "/" || /^\/licitaciones\/[^/]*CO1\.[A-Z]+\.\d+$/i.test(path);
+  const oscura =
+    path === "/" ||
+    path === "/marketplace" ||
+    /^\/licitaciones\/[^/]*CO1\.[A-Z]+\.\d+$/i.test(path);
   const navAria = (active) => (active ? { "aria-current": "page" } : {});
 
   return (

@@ -1,6 +1,6 @@
 /* Hero territorial — rediseño «carta hidrográfica» (2026-11-11) sobre la
    composición V3.1 (2026-11-01): mensaje · mapa con tres familias · franja
-   inferior (Ficha Viva y gemelos digitales). Convive con
+   inferior (Ficha Viva y marketplace). Convive con
    hero-territorial.module.css, que conserva los tokens `--aq-*` (fondo #031625,
    superficies #0a2236, acento #00d9f4, texto #f4f8fc, secundario #aec2d2), los
    colores del mapa por capa y el panel de región. Aquí van la composición, el
@@ -366,12 +366,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px 14px;
-  margin-top: 20px;
+  width: 100%;
+  margin-top: clamp(20px, 2vw, 28px);
   animation: aqSube 0.6s 0.38s var(--aq-suave) both;
 }
 .ctaPrimario,
-.ctaSecundario,
-.ctaContorno {
+.ctaSecundario {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -381,9 +381,10 @@
   padding: 0 28px;
   border-radius: 999px;
   font:
-    600 16.5px/1 var(--font-inter),
+    600 16.5px/1.25 var(--font-inter),
     sans-serif;
   cursor: pointer;
+  text-align: center;
   text-decoration: none;
   transition:
     background-color 0.18s,
@@ -429,7 +430,7 @@
 .ctaSecundario {
   gap: 10px;
   padding: 0 26px 0 16px;
-  border: 1px solid rgba(244, 248, 252, 0.34);
+  border: 1px solid rgba(244, 248, 252, 0.48);
   background: rgba(3, 22, 37, 0.45);
   color: var(--aq-text);
 }
@@ -438,153 +439,10 @@
   background: rgba(244, 248, 252, 0.08);
   transform: translateY(-2px);
 }
-.ctaContorno {
-  min-height: 44px;
-  padding: 0 20px;
-  white-space: nowrap;
-  border: 1px solid var(--aq-cyan);
-  color: var(--aq-cyan);
-  font-size: 15px;
-}
-.ctaContorno:hover {
-  background: rgba(0, 217, 244, 0.1);
-}
 .ctaPrimario:focus-visible,
-.ctaSecundario:focus-visible,
-.ctaContorno:focus-visible {
+.ctaSecundario:focus-visible {
   outline: 2px solid var(--aq-text);
   outline-offset: 3px;
-}
-
-/* ── Soluciones: dos tarjetas y tres accesos en línea ─────────────────────── */
-.serviciosHero {
-  width: 100%;
-  max-width: 580px;
-  margin-top: 18px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(174, 194, 210, 0.18);
-  animation: aqSube 0.6s 0.48s var(--aq-suave) both;
-}
-.serviciosTitulo {
-  margin: 0 0 10px;
-  color: var(--aq-muted);
-  font:
-    600 11px/1.4 var(--font-inter),
-    sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.serviciosLista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.servicioItem {
-  min-width: 0;
-}
-.servicioDestacado {
-  flex: 1 1 calc(50% - 4px);
-}
-.servicioEnlace,
-.servicioInactivo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid rgba(140, 190, 225, 0.2);
-  border-radius: 999px;
-  background: rgba(3, 22, 37, 0.5);
-  text-decoration: none;
-  transition:
-    border-color 0.18s,
-    background-color 0.18s,
-    transform 0.25s var(--aq-suave);
-}
-.servicioEnlace:hover {
-  border-color: rgba(0, 217, 244, 0.65);
-  background: rgba(10, 44, 66, 0.8);
-  transform: translateY(-1px);
-}
-.servicioEnlace:focus-visible {
-  outline: 2px solid var(--aq-cyan);
-  outline-offset: 3px;
-}
-.servicioTexto {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.servicioNombre {
-  color: var(--aq-text);
-  font:
-    600 12.5px/1.3 var(--font-inter),
-    sans-serif;
-}
-.servicioDetalle {
-  color: var(--aq-cyan);
-  font:
-    500 11.5px/1.3 var(--font-inter),
-    sans-serif;
-}
-/* Los accesos en línea dicen solo el nombre; el detalle queda para el lector
-   de pantalla (mismo recorte que `.sr-only`). */
-.servicioItem:not(.servicioDestacado) .servicioDetalle {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.servicioItem:not(.servicioDestacado) .servicioEnlace::after {
-  content: "↗";
-  color: var(--aq-cyan);
-  font:
-    500 12px/1 var(--font-inter),
-    sans-serif;
-}
-/* Las dos destacadas: tarjeta con icono, borde en degradado y filo cian. */
-.servicioDestacado .servicioEnlace {
-  position: relative;
-  display: flex;
-  gap: 12px;
-  min-height: 60px;
-  padding: 10px 14px;
-  overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background:
-    linear-gradient(135deg, rgba(8, 52, 78, 0.92), rgba(4, 26, 44, 0.92)) padding-box,
-    linear-gradient(135deg, rgba(0, 217, 244, 0.7), rgba(140, 190, 225, 0.12) 55%) border-box;
-}
-.servicioDestacado .servicioEnlace:hover {
-  background:
-    linear-gradient(135deg, rgba(10, 66, 96, 0.95), rgba(5, 32, 52, 0.95)) padding-box,
-    linear-gradient(135deg, #00d9f4, rgba(140, 190, 225, 0.3) 70%) border-box;
-}
-.servicioIcono {
-  flex: none;
-  box-sizing: content-box;
-  padding: 8px;
-  border-radius: 10px;
-  background: rgba(0, 217, 244, 0.12);
-  color: var(--aq-cyan);
-  box-shadow: inset 0 0 0 1px rgba(0, 217, 244, 0.35);
-}
-.servicioDestacado .servicioNombre {
-  font-size: 14px;
-}
-.servicioInactivo {
-  border-style: dashed;
-  background: rgba(3, 22, 37, 0.27);
-}
-.servicioInactivo .servicioNombre,
-.servicioInactivo .servicioDetalle {
-  color: var(--aq-muted);
 }
 
 /* ── Mapa: plataforma, flotación, despiece ────────────────────────────────── */
@@ -1098,7 +956,7 @@
   }
 }
 
-/* ── Franja inferior: Ficha Viva · Gemelos digitales ──────────────────────── */
+/* ── Franja inferior: Ficha Viva · Marketplace ──────────────────────── */
 .franja {
   display: grid;
   grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
@@ -1110,7 +968,7 @@
 /* Los dos paneles: vidrio oscuro con el borde en degradado y un filo de luz
    arriba. Sin `backdrop-filter`: detrás hay un fondo en movimiento. */
 .franjaFicha,
-.gemelos {
+.marketplace {
   position: relative;
   min-width: 0;
   border: 1px solid transparent;
@@ -1121,7 +979,7 @@
   box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.8);
 }
 .franjaFicha::before,
-.gemelos::before {
+.marketplace::before {
   content: "";
   position: absolute;
   top: -1px;
@@ -1467,8 +1325,8 @@
   border-right: 0;
 }
 
-/* Gemelos digitales: texto a la izquierda y la planta sobre su base de luz. */
-.gemelos {
+/* Marketplace: texto a la izquierda y las tres ilustraciones de las familias. */
+.marketplace {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   gap: clamp(8px, 1.4vw, 20px);
@@ -1476,11 +1334,11 @@
   padding: clamp(14px, 1.4vw, 20px) 0 clamp(14px, 1.4vw, 20px) clamp(16px, 1.8vw, 26px);
   overflow: hidden;
 }
-.gemelosTexto {
+.marketplaceTexto {
   position: relative;
   z-index: 1;
 }
-.gemelosTexto h2 {
+.marketplaceTexto h2 {
   margin: 0;
   font:
     700 clamp(1.35rem, 1rem + 1vw, 1.9rem)/1.1 var(--font-inter),
@@ -1489,41 +1347,56 @@
   hyphens: manual;
   text-wrap: balance;
 }
-.gemelosTexto p:not(.eyebrow) {
+.marketplaceTexto p:not(.eyebrow) {
   margin: 10px 0 14px;
   color: #cfe0ee;
   font:
     400 14px/1.5 var(--font-inter),
     sans-serif;
 }
-.gemelosTexto .eyebrow {
+.marketplaceTexto .eyebrow {
   margin-bottom: 8px;
   font-size: 11px;
 }
-.planta {
+.fotos {
   position: relative;
   align-self: stretch;
   display: grid;
   place-items: center;
   margin: 0;
+  padding-bottom: 22px;
 }
-.plantaBase {
-  position: absolute;
-  left: 6%;
-  right: 2%;
-  bottom: 4%;
-  height: 46%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 170, 255, 0.3), transparent);
+.fotos ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.plantaImg {
+.fotos li {
   position: relative;
+  overflow: hidden;
+  border: 1px solid var(--aq-line);
+  border-radius: 12px;
+}
+.fotos img {
   display: block;
-  width: 108%;
-  max-width: none;
+  width: 100%;
   height: auto;
-  max-height: clamp(180px, 22vh, 250px);
-  object-fit: contain;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.fotos li span {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 18px 8px 6px;
+  background: linear-gradient(180deg, transparent, rgba(3, 22, 37, 0.92));
+  color: #eef5fb;
+  font:
+    600 12px/1.2 var(--font-inter),
+    sans-serif;
 }
 .demo {
   position: absolute;
@@ -1540,8 +1413,7 @@
 }
 
 /* ── Adaptación ───────────────────────────────────────────────────────────── */
-/* Escritorio estrecho: la columna del mensaje pierde ancho y los dos botones y
-   los tres accesos deben seguir cabiendo en su fila. */
+/* Escritorio estrecho: los botones pueden pasar a dos filas. */
 @media (min-width: 900px) and (max-width: 1359px) {
   .eyebrow {
     font-size: 11px;
@@ -1555,12 +1427,6 @@
   }
   .ctaSecundario {
     padding-left: 13px;
-  }
-  .servicioItem:not(.servicioDestacado) .servicioEnlace {
-    padding: 0 11px;
-  }
-  .servicioItem:not(.servicioDestacado) .servicioNombre {
-    font-size: 12px;
   }
 }
 @media (max-width: 1099px) {
@@ -1628,9 +1494,8 @@
   .fondoVelo {
     background: linear-gradient(180deg, rgba(3, 22, 37, 0.4) 0%, transparent 40%, #031625 100%);
   }
-  .plantaImg {
-    width: 100%;
-    max-height: 260px;
+  .fotos img {
+    aspect-ratio: 4 / 3;
   }
 }
 @media (max-width: 599px) {
@@ -1641,14 +1506,11 @@
   .tarjeta[aria-selected="true"] {
     transform: none;
   }
-  .acciones > a,
-  .acciones > button {
+  .acciones > a {
     flex: 1 1 100%;
+    padding-inline: 16px;
   }
-  .servicioDestacado {
-    flex-basis: 100%;
-  }
-  .gemelos {
+  .marketplace {
     grid-template-columns: minmax(0, 1fr);
     padding-right: clamp(16px, 1.8vw, 26px);
   }
