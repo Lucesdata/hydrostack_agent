@@ -43,6 +43,7 @@ describe("nombrePropio", () => {
       "Empresas Públicas de Cundinamarca S.A. E.S.P.",
     ],
     ["ENTerritorio S.A", "ENTerritorio S.A"],
+    ["VALLECAUCANA DE AGUAS S.A. E.S.P", "Vallecaucana de Aguas S.A. E.S.P"],
   ])("%s → %s", (a, b) => expect(nombrePropio(a)).toBe(b));
 });
 
@@ -58,6 +59,16 @@ describe("sinAlcancesDeInterventoria", () => {
         "Interventoría integral: técnica, administrativa para la optimización"
       )
     ).toBe("Interventoría para la optimización");
+  });
+  it("normaliza «Realizar la interventoría…» y la palabra pegada de SECOP", () => {
+    expect(
+      sinAlcancesDeInterventoria(
+        "Realizar la interventoría técnica, administrativa, financiera y ambientales de las obras publicas"
+      )
+    ).toBe("Interventoría de las obras publicas");
+    expect(
+      sinAlcancesDeInterventoria("Interventoríatécnica, administrativa, ambiental para el contrato")
+    ).toBe("Interventoría para el contrato");
   });
   it("deja intacto lo que no es una interventoría", () => {
     expect(sinAlcancesDeInterventoria("Consultoría técnica para diseños")).toBe(

@@ -43,7 +43,14 @@ export async function enviarCorreoAgente(
       },
       { idempotencyKey: claveIdempotencia }
     );
-    if (error) return { estado: "rechazado", error: error.message };
+    if (error) {
+      // El SDK convierte un fallo de red en un error sin código HTTP: no se sabe si
+      // el correo salió, así que no es un rechazo y no se puede repetir a ciegas.
+      const codigo = (error as { statusCode?: number | null }).statusCode;
+      return codigo == null
+        ? { estado: "ambiguo", error: error.message }
+        : { estado: "rechazado", error: `${codigo} ${error.message}` };
+    }
     if (!data?.id) return { estado: "ambiguo", error: "Resend no devolvió identificador" };
     return { estado: "enviado", idProveedor: data.id };
   } catch (e) {

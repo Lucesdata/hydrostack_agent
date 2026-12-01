@@ -67,6 +67,17 @@ El pliego: lo descargas tú desde SECOP II (o la empresa lo adjunta) y lo subes 
 «Pliego» de la ficha del proceso en AquaLicita, que ya extrae requisitos, presupuesto y causales.
 El informe personalizado «qué le falta» (tercer mensaje) es el siguiente paso de desarrollo.
 
+**Desde una sesión de Claude en la nube** (entorno `hydrostack_agent`): la clave está guardada como
+*network secret* para `api.resend.com` y el proxy la inyecta. Node no usa el proxy por defecto:
+
+```bash
+NODE_USE_ENV_PROXY=1 AGENTE_RESEND_KEY=re_proxy_injected AQ_AGENT_EMAIL_ENABLED=1 \
+  npm run agente:correo -- enviar --borrador <archivo.json> --aprobar <hash>
+```
+
+El registro de envíos y de bajas vive en `.local/agente/` **de la máquina que envía**: no mezclar
+envíos desde la Mac y desde la nube para el mismo proceso sin copiar antes `envios.jsonl` y `bajas.txt`.
+
 ## 4. Qué impide un envío (todo probado en `src/__tests__/agent/email.test.ts`)
 
 - Falta `AQ_AGENT_EMAIL_ENABLED=1`.

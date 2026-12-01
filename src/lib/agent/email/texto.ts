@@ -18,6 +18,7 @@ const SIGLAS = [
   "COP",
   "ESP",
   "E.S.P.",
+  "E.S.P",
   "SAS",
   "S.A.S.",
   "S.A.S",
@@ -161,8 +162,19 @@ export function nombrePropio(texto: string): string {
  * que quede lo que se vigiló.
  */
 export function sinAlcancesDeInterventoria(texto: string): string {
-  return texto.replace(
-    /^(interventor[ií]a)\s+((integral|t[eé]cnica|administrativa|financiera|contable|jur[ií]dica|ambiental|social|legal|de control presupuestal|y|e)[\s,;:]*)+/i,
-    (_, palabra: string) => `${palabra} `
+  return (
+    texto
+      // «Realizar (la) interventoría…», «Contratar la interventoría…» → «Interventoría…»
+      .replace(
+        /^(realizar|contratar|prestar)\s+(la\s+|el servicio de\s+)?(?=interventor[ií]a)/i,
+        ""
+      )
+      // SECOP a veces pega la palabra siguiente: «Interventoríatécnica»
+      .replace(/^(interventor[ií]a)(?=[a-záéíóúñ])/i, "$1 ")
+      .replace(
+        /^(interventor[ií]a)\s+((integral|t[eé]cnica|administrativa|financiera|contable|jur[ií]dica|ambientale?s?|social|legal|de control presupuestal|y|e)[\s,;:]*)+/i,
+        (_, palabra: string) => `${palabra} `
+      )
+      .replace(/^interventor[ií]a/i, (m) => m[0].toUpperCase() + m.slice(1))
   );
 }
