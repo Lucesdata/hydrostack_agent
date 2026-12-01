@@ -6,7 +6,7 @@
  * rápida a que el usuario ponga una regla de "mover a archivados".
  *
  * Orden fijado por el SDD, y no es estético:
- *   1. **Adendas con su diff** — un cambio en un pliego que ya estás evaluando es
+ *   1. **Cambios detectados con su diff** — un cambio en un pliego que ya estás evaluando es
  *      lo más urgente que te puede pasar, y "hubo una adenda" sin decir qué
  *      cambió no sirve de nada.
  *   2. **Adjudicaciones** — quién ganó y a qué precio.
@@ -134,14 +134,20 @@ function resto(total: number, url: string | null): string {
     : `<p style="margin:2px 0 0;font-size:12.5px;color:#8A938F;">${texto}</p>`;
 }
 
-function restoTexto(total: number): string[] {
+/** Igual que `resto`: sin reporte no se promete uno (`/reportes` salió el 2026-09-27). */
+function restoTexto(total: number, hayReporte: boolean): string[] {
   const n = total - TOPE_POR_SECCION;
-  return n > 0 ? [`  … y ${n.toLocaleString("es-CO")} más en el reporte completo`] : [];
+  if (n <= 0) return [];
+  const texto = `  … y ${n.toLocaleString("es-CO")} más`;
+  return [hayReporte ? `${texto} en el reporte completo` : texto];
 }
 
 function asunto(n: Novedades, matches: number): string {
   const partes: string[] = [];
-  if (n.adendas.length) partes.push(`${n.adendas.length} adenda${n.adendas.length > 1 ? "s" : ""}`);
+  // «cambio», no «adenda»: `al_proceso_evento` registra cambios detectados en los
+  // datos del SECOP (casi siempre el estado del procedimiento), y un cambio
+  // detectado no se llama adenda oficial (regla de la ficha, 2026-10-06).
+  if (n.adendas.length) partes.push(`${n.adendas.length} cambio${n.adendas.length > 1 ? "s" : ""}`);
   if (n.adjudicaciones.length)
     partes.push(`${n.adjudicaciones.length} adjudicada${n.adjudicaciones.length > 1 ? "s" : ""}`);
   if (n.aperturas.length)
@@ -151,7 +157,7 @@ function asunto(n: Novedades, matches: number): string {
       ? "1 licitación de agua y saneamiento que te conviene"
       : `${matches} licitaciones de agua y saneamiento que te convienen`;
   }
-  // El asunto dice QUÉ hay, no cuántas cosas hay: "3 adendas" se abre, "3
+  // El asunto dice QUÉ hay, no cuántas cosas hay: "3 cambios" se abre, "3
   // novedades" no.
   return partes.length ? `AquaLicita: ${partes.join(", ")}` : "AquaLicita";
 }
@@ -180,7 +186,7 @@ export function renderDigestAgregado(
         lineas.push(`    ${d.etiqueta}: ${d.antes ?? "—"} → ${d.despues ?? "—"}`);
       }
     }
-    lineas.push(...restoTexto(novedades.adendas.length), "");
+    lineas.push(...restoTexto(novedades.adendas.length, reporteUrl !== null), "");
   }
 
   if (novedades.adjudicaciones.length) {
@@ -195,7 +201,7 @@ export function renderDigestAgregado(
         .slice(0, TOPE_POR_SECCION)
         .map((n) => `- ${titulo(n)} (${n.entidad ?? "—"})`)
     );
-    lineas.push(...restoTexto(novedades.adjudicaciones.length), "");
+    lineas.push(...restoTexto(novedades.adjudicaciones.length, reporteUrl !== null), "");
   }
 
   if (novedades.aperturas.length) {
@@ -208,7 +214,7 @@ export function renderDigestAgregado(
         .slice(0, TOPE_POR_SECCION)
         .map((n) => `- ${sentenceCaseTitle(n.titulo || n.secopProcesoId)} (${n.entidad ?? "—"})`)
     );
-    lineas.push(...restoTexto(novedades.aperturas.length), "");
+    lineas.push(...restoTexto(novedades.aperturas.length, reporteUrl !== null), "");
   }
 
   if (matchesPerfil.length) {
@@ -224,7 +230,7 @@ export function renderDigestAgregado(
             `- ${sentenceCaseTitle(m.proceso.nombre || m.proceso.referencia)} (${m.proceso.entidad})`
         )
     );
-    lineas.push(...restoTexto(matchesPerfil.length), "");
+    lineas.push(...restoTexto(matchesPerfil.length, reporteUrl !== null), "");
   }
 
   const pie = reporteUrl
@@ -235,7 +241,7 @@ export function renderDigestAgregado(
     '<div style="font-family:system-ui,sans-serif;color:#0A1F1C;max-width:560px;margin:0 auto;">',
     ...secciones,
     pie,
-    `<p style="margin-top:24px;font-size:11px;color:#8A938F;">Recibes esto porque tienes filtros activos en AquaLicita. <a href="${unsubscribeUrl}" style="color:#8A938F;">Darme de baja</a>.</p>`,
+    `<p style="margin-top:24px;font-size:11px;color:#8A938F;">Recibes esto porque tienes alertas activas en tu cuenta de AquaLicita. <a href="${unsubscribeUrl}" style="color:#8A938F;">Darme de baja</a>.</p>`,
     "</div>",
   ].join("\n");
 

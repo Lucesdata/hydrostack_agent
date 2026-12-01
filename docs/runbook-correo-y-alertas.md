@@ -810,3 +810,67 @@ Implementada (`/recuperar`, `/restablecer`; PENDIENTES §59). **No validada de
 extremo a extremo**: antes hay que pegar la plantilla «Reset password» en español en
 Supabase y confirmar la lista de redirecciones (Authentication → URL Configuration).
 Reversión: revertir el PR; no hay datos ni esquema que deshacer.
+
+---
+
+# Actualización de operación — 1 de diciembre de 2026
+
+Revisión previa a activar el envío diario. **`ALERT_EMAILS_ENABLED` sigue sin
+definir en Production**: el cron responde `{ok:true,disabled:true}` y no envía.
+
+## Medido en la base viva
+
+- `envio_log`: último envío automático el 2026-09-12 (un solo `enviado`, el
+  2026-09-07, abierto; 19 `sin_coincidencias`; 1 `error`). Manuales: 2 entregados,
+  el último el 2026-10-08.
+- Cuentas que el barrido diario consideraría: **1** de 7 (perfil completo y 3
+  filtros activos). Sin bajas.
+- La ingesta y la detección de eventos sí corren a diario (raw_record del
+  2026-12-01; eventos hasta el 2026-11-30; `al_descartes` del 2026-12-01).
+
+## Corregido en este PR
+
+1. **Los filtros no veían lo que recibe ofertas.** `buscarCandidatos()` pedía
+   `estado_actual = 'Abierto'`: 601 procesos, ninguno con recepción vigente; los
+   120 que reciben vienen como «Publicado». Sin coincidencias nuevas desde el
+   2026-09-20. Ahora usa `condicionAbierto()` (prueba con PGlite). La opción del
+   script pasa de `estado: null` a `universo: "todos"`.
+2. **El asunto decía «N adendas».** `al_proceso_evento` registra cambios
+   detectados (en las dos últimas semanas, 54 de 69 campos fueron
+   `estado_del_procedimiento`); un cambio detectado no se llama adenda. Ahora
+   «N cambios».
+3. **La versión de texto prometía «el reporte completo»**, retirado el
+   2026-09-27. Solo lo dice si hay reporte.
+4. **El pie decía «porque tienes filtros activos»** también a cuentas con solo
+   perfil. Ahora «porque tienes alertas activas en tu cuenta».
+
+## Ensayo en seco (sin reservar `envio_log` ni llamar a Resend)
+
+Con el universo corregido, los tres filtros de la cuenta dan 0 hoy, y es
+legítimo: ningún proceso de Antioquia recibe ofertas, ninguno de micromedición,
+y el tercero exige UNSPSC 83101 **y** modalidad exacta «Licitación pública». El
+perfil (cuantía 0,1–10 M COP en Antioquia) tampoco tiene coincidencias. Hoy no
+saldría ningún correo.
+
+## Comprobado en producción
+
+`/api/cron/alertas` y `/api/cron/tick` → 401 sin secreto y con secreto falso;
+`/api/webhooks/resend` → 401 sin firma; `GET /api/alertas/unsubscribe` → página de
+confirmación sin efecto (token inválido: «Enlace de baja inválido o vencido»).
+
+## Hallazgos que quedan fuera
+
+- **UNSPSC vacío desde septiembre.** Procesos publicados con `unspsc =
+  'UNSPECIFIED'`: ≈5 % hasta agosto, 1.150/1.903 en septiembre, 2.572/2.579 en
+  octubre, 1.921/2.247 en noviembre. Todo filtro por código UNSPSC queda ciego
+  ante lo nuevo. Es de la ingesta, no del correo.
+- **La modalidad se compara exacta.** «Licitación pública» no casa con
+  «Licitación pública Obra Publica» (19 de los 119 que reciben ofertas hoy).
+  Decidir si el filtro la trata como familia antes de cambiarla.
+
+## Para activar (pasos que siguen siendo del propietario)
+
+1. Fusionar este PR (despliega `main`).
+2. `ALERT_EMAILS_ENABLED=true` solo en Production y redesplegar.
+3. Observar la primera corrida (12:00–12:59 UTC) con `envio_log` del día.
+   Reversión: quitar la variable y redesplegar.
