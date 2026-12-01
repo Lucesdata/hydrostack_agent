@@ -3,13 +3,12 @@ import { ESTILOS_MAPA } from "@/src/components/mapa/estilos";
 import PortadaCliente from "@/src/components/landing/PortadaCliente";
 import HeroBackground from "@/src/components/landing/hero-territorial/HeroBackground";
 import HeroMessage from "@/src/components/landing/hero-territorial/HeroMessage";
-import SolucionesBanda from "@/src/components/landing/hero-territorial/SolucionesBanda";
+import MarketplacePreview from "@/src/components/landing/hero-territorial/MarketplacePreview";
 import { appUrl } from "@/src/lib/app-url";
 import { datasetJsonLd, jsonLdSeguro } from "@/src/lib/landing/dataset-jsonld";
 import { destacadosPortada } from "@/src/lib/secop/destacados-portada";
 import { procesosDe } from "@/src/lib/landing/destacados-portada";
 import { conteosPorFamilia } from "@/src/lib/secop/conteos-familia";
-import { comercialHabilitado } from "@/src/lib/comercial/habilitado";
 
 /**
  * La portada. Es un componente de SERVIDOR y su contenido vive en
@@ -69,7 +68,7 @@ export default async function Page() {
         // navegador (presupuesto de peso de la portada).
         fondo={<HeroBackground />}
         mensaje={<HeroMessage />}
-        soluciones={<SolucionesBanda comercialDisponible={comercialHabilitado()} />}
+        marketplace={<MarketplacePreview />}
         mapa={
           <>
             <style dangerouslySetInnerHTML={{ __html: ESTILOS_MAPA }} />

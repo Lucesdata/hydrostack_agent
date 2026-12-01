@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import PortadaCliente from "@/src/components/landing/PortadaCliente";
 import HeroMessage from "@/src/components/landing/hero-territorial/HeroMessage";
+import MarketplacePreview from "@/src/components/landing/hero-territorial/MarketplacePreview";
 import { procesoPortada } from "./fixtures-portada";
 
 const procesos = [1, 2, 3].map((i) => procesoPortada({ id: `CO1.REQ.${i}` }));
@@ -40,18 +41,23 @@ describe("PortadaCliente", () => {
   });
 
   it("usa el copy de la referencia aprobada", () => {
-    const html = renderToStaticMarkup(<PortadaCliente mensaje={<HeroMessage />} />);
+    const html = renderToStaticMarkup(
+      <PortadaCliente mensaje={<HeroMessage />} marketplace={<MarketplacePreview />} />
+    );
     expect(html).toContain("Oportunidades reales");
     expect(html).toContain("saneamiento.");
     // «Procesos para explorar» ya no es un título visible (2026-10-04).
     expect(html).not.toContain("Procesos para explorar</h2>");
-    // La Ficha Viva vive bajo el hero; los gemelos ya no (2026-11-11).
+    // La Ficha Viva y el marketplace viven en la franja del hero (2026-11-01).
     expect(html).toContain("Ficha Viva");
-    expect(html).not.toContain("Diseña, simula y optimiza proyectos.");
+    expect(html).toContain("Explora el mercado en el mapa.");
     expect(html).not.toContain("Del territorio a los detalles que necesitas.");
   });
 
-  it("sin ticker ni fondo animado: la portada se aligeró (2026-09-27)", () => {
+  // El fondo «blueprint» del 2026-09-27 no vuelve. El hero tiene desde el
+  // 2026-11-11 un fondo animado propio (HeroBackground), pedido por el usuario:
+  // llega como hueco de servidor y su CSS vive en un módulo, no en línea.
+  it("sin ticker ni el fondo «blueprint»; la portada no inyecta animaciones en línea", () => {
     const html = renderToStaticMarkup(<PortadaCliente />);
     expect(html).not.toContain("Fichas recientes");
     expect(html).not.toContain("ptr-");

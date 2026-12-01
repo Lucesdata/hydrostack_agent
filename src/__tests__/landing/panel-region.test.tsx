@@ -175,7 +175,7 @@ describe("hero con regiones", () => {
     expect(readFileSync("src/components/landing/hero-territorial/region.js", "utf8")).toContain(
       "AbortController"
     );
-    // Sin recorrido automático (2026-11-11): nada cambia bajo el panel abierto.
+    // Sin recorrido automático (2026-12-01): nada cambia bajo el panel abierto.
     expect(hero).not.toContain("useRecorrido");
   });
 });

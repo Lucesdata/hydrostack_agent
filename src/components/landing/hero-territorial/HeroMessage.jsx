@@ -1,13 +1,6 @@
 import Link from "next/link";
-import BuscadorGuiado from "./BuscadorGuiado";
 import styles from "./hero-v3.module.css";
 
-/**
- * La columna del mensaje (45 %): eyebrow, titular, frase y dos accesos (uno
- * principal y uno en texto). Los accesos a los demás servicios salieron el
- * 2026-11-11 a `SolucionesBanda`. El buscador guiado se conserva: es el único buscador del sitio
- * (CLAUDE.md, «Un solo buscador») y su modal se abre con el botón principal.
- */
 export default function HeroMessage() {
   return (
     <div className={styles.mensaje}>
@@ -24,9 +17,9 @@ export default function HeroMessage() {
         Encuentra procesos, analiza requisitos y decide con información confiable.
       </p>
       <div className={styles.acciones}>
-        {/* El botón principal abre la búsqueda guiada, que envía a la vitrina:
-            el único buscador del sitio. */}
-        <BuscadorGuiado activadorClase={styles.ctaPrimario} etiqueta="Explorar oportunidades" />
+        <Link className={styles.ctaPrimario} href="/marketplace">
+          Marketplace de oportunidades <span aria-hidden="true">→</span>
+        </Link>
         <Link className={styles.ctaSecundario} href="/licitaciones/como-participar">
           <svg
             viewBox="0 0 24 24"

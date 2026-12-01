@@ -1,39 +1,74 @@
-/* Hero territorial V3.1 (2026-11-01): mensaje · mapa con tres familias · franja
-   inferior (Ficha Viva; sin gemelos desde 2026-11-11). Convive con
-   hero-territorial.module.css, que conserva los tokens `--aq-*` (paleta del spec:
-   fondo #031625, superficies #0a2236, acento #00d9f4, texto #f4f8fc, secundario
-   #aec2d2), el mapa, la escala y el panel de región. Aquí solo la composición.
-   Los textos van en HTML: las imágenes son decorativas. */
+/* Hero territorial — rediseño «carta hidrográfica» (2026-11-11) sobre la
+   composición V3.1 (2026-11-01): mensaje · mapa con tres familias · franja
+   inferior (Ficha Viva y marketplace). Convive con
+   hero-territorial.module.css, que conserva los tokens `--aq-*` (fondo #031625,
+   superficies #0a2236, acento #00d9f4, texto #f4f8fc, secundario #aec2d2), los
+   colores del mapa por capa y el panel de región. Aquí van la composición, el
+   fondo, el despiece y la flotación del mapa, las entradas del texto y las
+   tarjetas.
 
+   Movimiento: lo que se anima sin parar usa solo `transform` y `opacity` sobre
+   capas propias (luz, relieve, plataforma, flotación, baliza); el SVG del mapa
+   —que lleva el relieve con filtros— solo se repinta al armarse, al pasar el
+   puntero y al cambiar de capa. Con «reducir movimiento» la regla general del
+   hero (hero-territorial.module.css) lo detiene todo y el estado de reposo es
+   el final: nada queda oculto ni a medio camino.
+
+   Los textos van en HTML: todo lo dibujado es decorativo. */
+
+/* El factor del despiece (0 = armado sin rendijas, 1 = desarmado) y el color de
+   la familia a la vista, registrados para que el navegador pueda interpolarlos.
+   Donde `@property` no existe, el valor cambia sin transición y nada se rompe. */
+@property --aq-despiece {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.04;
+}
+@property --aq-fam-activa {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #00d9f4;
+}
+
+/* `.hero.hero`: gana a la `.hero` de hero-territorial.module.css sin depender
+   del orden en que se empaquetan las dos hojas. */
+.hero.hero {
+  padding-bottom: clamp(18px, 1.8vw, 26px);
+}
 .hero {
   overflow-x: clip;
+  --aq-fam-activa: var(--aq-cyan);
+  --aq-panel: rgba(7, 27, 45, 0.78);
+  --aq-filo: rgba(140, 190, 225, 0.16);
+  --aq-suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: --aq-fam-activa 1.1s ease;
+}
+.hero[data-familia="potable"] {
+  --aq-fam-activa: var(--aq-potable);
+}
+.hero[data-familia="residual"] {
+  --aq-fam-activa: var(--aq-residual);
+}
+.hero[data-familia="redes"] {
+  --aq-fam-activa: var(--aq-redes);
 }
 
 /* ── Fondo ────────────────────────────────────────────────────────────────── */
 .fondo {
-  /* Plano (2026-11-11): un azul noche con apenas un tono más arriba. */
-  background: linear-gradient(180deg, #06223a 0%, #031625 60%);
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
+  background:
+    radial-gradient(120% 90% at 72% 38%, #0b3152 0%, rgba(8, 37, 62, 0.6) 34%, transparent 66%),
+    linear-gradient(180deg, #05203a 0%, #031625 62%);
 }
-/* El filete que abre el eyebrow del hero. */
-.mensaje .eyebrow::before {
-  content: "";
-  display: inline-block;
-  width: 26px;
-  height: 2px;
-  margin-right: 10px;
-  vertical-align: middle;
-  background: var(--aq-cyan);
-}
-
-/* ── Composición superior: 45 / 55 ────────────────────────────────────────── */
+/* ── Composición superior ─────────────────────────────────────────────────── */
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
   column-gap: clamp(20px, 3vw, 48px);
   align-items: center;
 }
@@ -43,8 +78,10 @@
   align-items: flex-start;
   min-width: 0;
 }
+
+/* ── Texto: entra por líneas ──────────────────────────────────────────────── */
 .eyebrow {
-  margin: 0 0 16px;
+  margin: 0 0 12px;
   hyphens: manual;
   color: var(--aq-cyan);
   font:
@@ -53,105 +90,219 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
+.mensaje .eyebrow {
+  animation: aqSube 0.6s var(--aq-suave) both;
+}
+/* El filete que abre el eyebrow: crece al entrar. */
+.mensaje .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 26px;
+  height: 2px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: linear-gradient(90deg, transparent, var(--aq-cyan));
+  transform-origin: left;
+  animation: aqFilete 0.7s 0.15s var(--aq-suave) both;
+}
+@keyframes aqFilete {
+  from {
+    transform: scaleX(0);
+  }
+}
 .mensaje h1 {
   margin: 0;
   font:
-    700 clamp(2.1rem, 1rem + 2.4vw, 3.1rem)/1.06 var(--font-inter),
+    700 clamp(2.1rem, 1rem + 2.25vw, 3rem)/1.06 var(--font-inter),
     sans-serif;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.032em;
   hyphens: manual;
 }
+/* Sin guiones de corte en el mensaje: «sanea-miento» en un rótulo no se lee. */
+.mensaje .eyebrow,
+.mensaje .lead {
+  hyphens: none;
+}
+/* Cada renglón sube tras una máscara. Sin opacidad: el texto se pinta desde el
+   primer fotograma (no retrasa el LCP) y la máscara final no recorta nada. */
 .mensaje h1 span {
   display: block;
+  animation: aqRenglon 0.85s var(--aq-suave) both;
 }
+.mensaje h1 > span:nth-child(2) {
+  animation-delay: 0.12s;
+}
+@keyframes aqRenglon {
+  from {
+    transform: translateY(0.55em);
+    clip-path: inset(0 -5% 100% -5%);
+  }
+  to {
+    transform: none;
+    clip-path: inset(-20% -5% -35% -5%);
+  }
+}
+/* «saneamiento.»: un brillo de agua recorre la palabra. El color cian queda
+   como respaldo donde no se puede recortar el fondo al texto. */
 .mensaje h1 em {
   position: relative;
   display: inline-block;
   color: var(--aq-cyan);
   font-style: normal;
 }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .mensaje h1 em {
+    background: linear-gradient(
+        100deg,
+        #00d9f4 0%,
+        #00d9f4 30%,
+        #b6f6ff 45%,
+        #38b6ff 58%,
+        #00d9f4 75%,
+        #00d9f4 100%
+      )
+      0% 50% / 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+@media (forced-colors: active) {
+  .mensaje h1 em {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+/* El trazo curvo bajo «saneamiento.» se dibuja de izquierda a derecha.
+   Decorativo: el texto sigue siendo texto. */
+.mensaje h1 em::after {
+  content: "";
+  position: absolute;
+  left: 2%;
+  right: 4%;
+  bottom: -0.16em;
+  height: 0.2em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 8 Q 45 1 99 4' fill='none' stroke='%2300d9f4' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  animation: aqTrazo 0.7s 0.75s var(--aq-suave) both;
+}
+@keyframes aqTrazo {
+  from {
+    clip-path: inset(-50% 100% -50% 0);
+  }
+  to {
+    clip-path: inset(-50% 0 -50% 0);
+  }
+}
 .lead {
   max-width: 38ch;
   margin: 14px 0 0;
   color: #cfe0ee;
   font:
-    400 clamp(16px, 0.8rem + 0.45vw, 21px)/1.5 var(--font-inter),
+    400 clamp(16px, 0.8rem + 0.42vw, 20px)/1.5 var(--font-inter),
     sans-serif;
   hyphens: manual;
+  animation: aqSube 0.6s 0.28s var(--aq-suave) both;
+}
+@keyframes aqSube {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 .acciones {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 14px;
-  margin-top: 26px;
+  width: 100%;
+  margin-top: clamp(20px, 2vw, 28px);
+  animation: aqSube 0.6s 0.38s var(--aq-suave) both;
 }
 .ctaPrimario,
-.ctaSecundario,
-.ctaContorno {
+.ctaSecundario {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  min-height: 56px;
-  padding: 0 30px;
+  min-height: 52px;
+  padding: 0 28px;
   border-radius: 999px;
   font:
-    600 17px/1 var(--font-inter),
+    600 16.5px/1.25 var(--font-inter),
     sans-serif;
   cursor: pointer;
+  text-align: center;
   text-decoration: none;
   transition:
-    background-color 0.15s,
-    border-color 0.15s;
+    background-color 0.18s,
+    border-color 0.18s,
+    box-shadow 0.25s,
+    transform 0.25s var(--aq-suave);
 }
-/* Texto noche sobre cian: el contraste es alto y lo mide contraste-oscuro. */
+/* Texto noche sobre cian: el contraste es alto y lo mide contraste-oscuro. Un
+   reflejo cruza el botón al pasar el puntero. */
 .ctaPrimario {
+  overflow: hidden;
   border: 0;
   background: var(--aq-cyan);
   color: #031625;
-  box-shadow: 0 8px 26px -10px rgba(0, 217, 244, 0.7);
+  box-shadow:
+    0 10px 30px -10px rgba(0, 217, 244, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.ctaPrimario::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--aq-suave);
+  pointer-events: none;
 }
 .ctaPrimario:hover {
   background: #4de6f8;
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 36px -10px rgba(0, 217, 244, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.ctaPrimario:hover::after {
+  transform: translateX(120%);
 }
 .ctaSecundario {
   gap: 10px;
-  padding: 0 28px 0 18px;
-  border: 1px solid rgba(244, 248, 252, 0.4);
-  background: rgba(3, 22, 37, 0.35);
+  padding: 0 26px 0 16px;
+  border: 1px solid rgba(244, 248, 252, 0.48);
+  background: rgba(3, 22, 37, 0.45);
   color: var(--aq-text);
 }
 .ctaSecundario:hover {
+  border-color: rgba(244, 248, 252, 0.7);
   background: rgba(244, 248, 252, 0.08);
-}
-.ctaContorno {
-  min-height: 48px;
-  padding: 0 22px;
-  white-space: nowrap;
-  border: 1px solid var(--aq-cyan);
-  color: var(--aq-cyan);
-}
-.ctaContorno:hover {
-  background: rgba(0, 217, 244, 0.1);
+  transform: translateY(-2px);
 }
 .ctaPrimario:focus-visible,
-.ctaSecundario:focus-visible,
-.ctaContorno:focus-visible {
+.ctaSecundario:focus-visible {
   outline: 2px solid var(--aq-text);
   outline-offset: 3px;
 }
-/* La flecha entre pasos: decorativa, la lista ya es ordenada. */
 
-/* ── Mapa y familias ──────────────────────────────────────────────────────── */
+/* ── Mapa: plataforma, flotación, despiece ────────────────────────────────── */
 .mapaZona {
-  --mapa-alto: clamp(360px, calc(var(--aq-pantalla) - 430px), 700px);
+  --mapa-alto: clamp(400px, calc(var(--aq-pantalla) - 380px), 640px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(200px, 16vw, 236px);
+  grid-template-columns: minmax(0, 1fr) clamp(214px, 17vw, 250px);
   grid-template-areas:
     "mapa familias"
     "mapa escala";
   grid-template-rows: auto 1fr;
-  column-gap: 12px;
+  column-gap: 14px;
   align-items: start;
   min-width: 0;
 }
@@ -160,182 +311,518 @@
   position: relative;
   min-width: 0;
 }
+.escena {
+  position: relative;
+  z-index: 1;
+}
+/* La sombra del país sobre la plataforma: se encoge cuando sube. */
+.escena::before {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 3%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 8, 16, 0.6), transparent);
+}
+.flota {
+  position: relative;
+}
 /* La caja tiene exactamente la proporción del viewBox del mapa (436 × 520), así
    que un porcentaje dentro de ella cae en el mismo punto del país a cualquier
-   tamaño: de ahí cuelga la tarjeta flotante. */
+   tamaño: de ahí cuelga la baliza. Va inclinada hacia atrás, como un tablero, y
+   `--rx`/`--ry` (escena.js) la giran un poco hacia el puntero. */
 .mapaCaja {
+  --aq-despiece: 0.04;
   position: relative;
   width: min(100%, calc(var(--mapa-alto) * 436 / 520));
   aspect-ratio: 436 / 520;
-  /* Pegada a las tarjetas: el hueco que sobra queda a la izquierda, donde cabe
-     la tarjeta flotante sin invadir el texto. */
+  /* Pegada a las tarjetas: el hueco que sobra queda a la izquierda, sobre el
+     Pacífico, que es donde va el rótulo de la capa. */
   margin-left: auto;
+  margin-right: clamp(0px, 1.2vw, 18px);
+  transform: perspective(1300px) rotateX(calc(13deg - var(--ry, 0) * 4deg))
+    rotateY(calc(var(--rx, 0) * 6deg));
+  transform-origin: 50% 62%;
+  transition:
+    transform 0.7s var(--aq-suave),
+    --aq-despiece 0.7s var(--aq-suave);
+  will-change: transform;
 }
-.mapaCaja > :global(.clr-mapa),
-.mapaCaja > div {
+/* Con el puntero encima el país se abre un poco más: cada departamento se
+   separa de sus vecinos y es más fácil de señalar. */
+@media (hover: hover) and (pointer: fine) {
+  .escena:hover .mapaCaja {
+    --aq-despiece: 0.085;
+  }
+}
+.mapaCaja > div,
+.mapaCaja :global(.clr-mapa) {
   height: 100%;
 }
 .mapaCaja :global(.clr-mapa__svg) {
   width: 100%;
   height: 100%;
-  /* Relieve: tres capas de espesor y luego sombra y brillo. Los filtros no
-     transforman el SVG: la forma y la posición son las de siempre. */
-  filter: drop-shadow(0 1px 0 #2b86c4) drop-shadow(0 4px 0 #0c4170) drop-shadow(0 8px 0 #082c4b)
-    drop-shadow(0 18px 16px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 20px rgba(0, 150, 255, 0.3));
+  /* Relieve: cada pieza gana un canto (cuatro capas de espesor) y el país, su
+     sombra. Los filtros no transforman el SVG: forma y posición no cambian. */
+  filter: drop-shadow(0 1px 0 #4aa6de) drop-shadow(0 3px 0 #145a8c) drop-shadow(0 5px 0 #0b3a5f)
+    drop-shadow(0 6px 0 #062841) drop-shadow(0 22px 20px rgba(0, 0, 0, 0.5));
 }
-/* La etiqueta del propio SVG cede su sitio a la tarjeta HTML (que es el mismo
-   dato y enlaza igual); queda en el DOM para quien no tiene estilos. */
+/* Cada departamento es una pieza: `--ex`/`--ey` (explosion.ts) dicen hacia
+   dónde se separa y `--aq-despiece` cuánto. `--lev` la levanta al señalarla. */
+.mapaCaja :global(.clr-mapa .clr-mapa__dpto) {
+  stroke: rgba(170, 220, 255, 0.34);
+  stroke-width: 0.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(
+    calc(var(--ex, 0px) * var(--aq-despiece)),
+    calc(var(--ey, 0px) * var(--aq-despiece) - var(--lev, 0px))
+  );
+  transition:
+    fill 0.3s,
+    stroke 0.15s,
+    stroke-width 0.15s,
+    transform 0.35s var(--aq-suave);
+}
+.mapaCaja :global(.clr-mapa .clr-mapa__dpto.is-resaltado) {
+  stroke: #ffffff;
+  stroke-width: 1.6;
+}
+.mapaCaja :global(.clr-mapa .clr-mapa__dpto.is-region) {
+  --lev: 7px;
+  stroke: var(--aq-cyan);
+  stroke-width: 2;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mapaCaja [data-capa="potable"] :global(.clr-mapa__dpto:not([data-e-potable="0"]):hover),
+  .mapaCaja [data-capa="residual"] :global(.clr-mapa__dpto:not([data-e-residual="0"]):hover),
+  .mapaCaja [data-capa="redes"] :global(.clr-mapa__dpto:not([data-e-redes="0"]):hover) {
+    --lev: 5px;
+    stroke: #ffffff;
+    stroke-width: 1.2;
+  }
+}
+/* Anclajes y cifras viajan con su pieza y aparecen cuando el país ya está armado. */
+.mapaCaja :global(.clr-mapa .clr-mapa__pieza),
+.mapaCaja :global(.clr-mapa .clr-mapa__cifra) {
+  transform: translate(
+    calc(var(--ex, 0px) * var(--aq-despiece)),
+    calc(var(--ey, 0px) * var(--aq-despiece))
+  );
+  animation: aqAsoma 0.5s 1.5s ease-out both;
+}
+@keyframes aqAsoma {
+  from {
+    opacity: 0;
+  }
+}
+/* La etiqueta del propio SVG no se pinta (2026-11-02): queda en el DOM para
+   quien no tiene estilos. */
 .mapaCaja :global(.clr-mapa__etq),
 .mapaCaja :global(.clr-mapa__etq.is-activo) {
   display: none;
 }
+/* La baliza del proceso activo: dos ondas sobre su anclaje. HTML encima del
+   SVG, para que su latido no repinte el mapa. */
+.baliza {
+  position: absolute;
+  left: calc((var(--bx) + var(--bex) * var(--aq-despiece)) * 1%);
+  top: calc((var(--by) + var(--bey) * var(--aq-despiece)) * 1%);
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.baliza::before,
+.baliza::after {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--fam, var(--aq-cyan));
+  border-radius: 50%;
+  opacity: 0.9;
+}
+.baliza::after {
+  display: none;
+}
+.capaPista {
+  margin: 0;
+}
+@keyframes aqRueda {
+  from {
+    opacity: 0;
+    transform: translateY(0.7em);
+  }
+}
 .familias {
   grid-area: familias;
   min-width: 0;
-  align-self: start;
+  align-self: center;
 }
 .escalaZona {
   grid-area: escala;
   min-width: 0;
   margin-top: 6px;
 }
+
+/* ── Tarjetas de familia (las pestañas) ───────────────────────────────────── */
 .tarjetas {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 .tarjeta {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "icono nombre"
+    "cifra cifra"
+    "medidor medidor";
+  gap: 8px 12px;
   align-items: center;
-  gap: 14px;
   width: 100%;
-  min-height: 72px;
-  padding: 12px 16px;
-  border: 1px solid rgba(140, 190, 225, 0.22);
-  border-radius: 12px;
-  background: rgba(10, 34, 54, 0.86);
+  padding: 14px 14px 13px;
+  overflow: hidden;
+  /* Borde en degradado: nace en el color de la familia y se apaga. */
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background:
+    linear-gradient(155deg, rgba(13, 42, 66, 0.94), rgba(5, 24, 41, 0.94)) padding-box,
+    linear-gradient(
+        150deg,
+        color-mix(in srgb, var(--fam) 50%, transparent),
+        rgba(140, 190, 225, 0.16) 42%,
+        rgba(140, 190, 225, 0.08)
+      )
+      border-box;
   color: var(--aq-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    background-color 0.15s;
+    transform 0.35s var(--aq-suave),
+    box-shadow 0.35s;
+  animation: aqEntraDerecha 0.7s var(--aq-suave) both;
 }
-.tarjeta svg {
-  flex: none;
-  box-sizing: content-box;
-  padding: 8px;
-  border: 1px solid color-mix(in srgb, var(--fam) 55%, transparent);
-  border-radius: 10px;
-  color: var(--fam);
+.tarjeta:nth-child(1) {
+  animation-delay: 0.45s;
+}
+.tarjeta:nth-child(2) {
+  animation-delay: 0.55s;
+}
+.tarjeta:nth-child(3) {
+  animation-delay: 0.65s;
+}
+@keyframes aqEntraDerecha {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+/* Un resplandor de la familia en la esquina: se enciende al elegirla. */
+.tarjeta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    120% 90% at 0% 0%,
+    color-mix(in srgb, var(--fam) 22%, transparent),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
 }
 .tarjeta:hover {
-  border-color: var(--fam);
+  transform: translateX(-3px);
+}
+.tarjeta:hover::before {
+  opacity: 0.6;
 }
 .tarjeta[aria-selected="true"] {
-  border-color: var(--fam);
-  background: #0f2d46;
-  box-shadow: inset 3px 0 0 var(--fam);
+  background:
+    linear-gradient(155deg, rgba(17, 52, 80, 0.96), rgba(7, 30, 50, 0.96)) padding-box,
+    linear-gradient(150deg, var(--fam), color-mix(in srgb, var(--fam) 28%, transparent) 55%)
+      border-box;
+  box-shadow:
+    0 18px 40px -22px color-mix(in srgb, var(--fam) 85%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--fam) 18%, transparent);
+}
+.tarjeta[aria-selected="true"]::before {
+  opacity: 1;
 }
 .tarjeta:focus-visible {
   outline: 2px solid var(--aq-cyan);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
+.tarjetaIcono {
+  grid-area: icono;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fam) 13%, transparent);
+  color: var(--fam);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fam) 45%, transparent);
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    box-shadow 0.3s;
+}
+/* Elegida: el icono se llena con el color de la familia. */
+.tarjeta[aria-selected="true"] .tarjetaIcono {
+  background: var(--fam);
+  color: #031625;
+  box-shadow: 0 6px 18px -6px var(--fam);
+}
+/* El nombre junto al icono y la cifra en su propio renglón, a todo el ancho:
+   cabe «1.234 procesos en 2026» sin partir. */
 .tarjetaTexto {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  display: contents;
 }
 .tarjetaNombre {
-  color: var(--aq-text);
+  grid-area: nombre;
+  position: relative;
+  color: #dbe9f4;
   font:
-    500 15px/1.25 var(--font-inter),
+    600 14px/1.25 var(--font-inter),
     sans-serif;
 }
 .tarjetaCifra {
-  color: var(--aq-muted);
+  grid-area: cifra;
+  position: relative;
+  color: #c3d3e0;
   font:
-    400 14px/1.2 var(--font-inter),
+    400 13px/1.2 var(--font-inter),
     sans-serif;
 }
 .tarjetaCifra strong {
+  margin-right: 2px;
   color: var(--aq-text);
   font:
-    700 21px/1.2 var(--font-inter),
+    700 26px/1.1 var(--font-inter),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.tarjetaMedidor {
+  grid-area: medidor;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+/* Qué parte de los procesos de la familia recibe ofertas hoy. */
+.tarjetaBarra {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(140, 190, 225, 0.16);
+}
+.tarjetaBarra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--fam) 60%, #ffffff), var(--fam));
+  transform: scaleX(var(--parte, 0));
+  transform-origin: left;
+  animation: aqLlena 1s 0.9s var(--aq-suave) both;
+}
+@keyframes aqLlena {
+  from {
+    transform: scaleX(0);
+  }
+}
+.tarjetaAbiertos {
+  color: #c3d3e0;
+  font:
+    500 11.5px/1.3 var(--font-inter),
     sans-serif;
 }
-
-/* ── Franja inferior: la Ficha Viva, sola (2026-11-11) ────────────────────── */
+/* ── Franja inferior: Ficha Viva · Marketplace ──────────────────────── */
 .franja {
-  margin-top: clamp(16px, 2vw, 32px);
-  padding-bottom: clamp(24px, 3vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  column-gap: clamp(14px, 1.6vw, 24px);
+  align-items: stretch;
+  margin-top: clamp(14px, 1.6vw, 24px);
+  animation: aqSube 0.7s 0.6s var(--aq-suave) both;
+}
+/* Los dos paneles: vidrio oscuro con el borde en degradado y un filo de luz
+   arriba. Sin `backdrop-filter`: detrás hay un fondo en movimiento. */
+.franjaFicha,
+.marketplace {
+  position: relative;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  background:
+    linear-gradient(160deg, rgba(9, 34, 55, 0.86), rgba(4, 20, 35, 0.86)) padding-box,
+    linear-gradient(160deg, rgba(140, 190, 225, 0.3), rgba(140, 190, 225, 0.06) 50%) border-box;
+  box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.8);
+}
+.franjaFicha::before,
+.marketplace::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 24px;
+  width: 72px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--aq-cyan), transparent);
 }
 .franjaFicha {
-  min-width: 0;
-  max-width: 920px;
+  padding: clamp(14px, 1.2vw, 18px);
 }
 .ficha {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  height: 100%;
 }
 .fichaCab {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 .fichaCab h2 {
   margin: 0;
   font:
-    700 clamp(1.6rem, 1.2rem + 1vw, 2.1rem)/1.1 var(--font-inter),
+    700 clamp(1.35rem, 1.05rem + 0.7vw, 1.7rem)/1.1 var(--font-inter),
     sans-serif;
   letter-spacing: -0.02em;
 }
 .fichaCab p {
-  max-width: 28ch;
-  margin: 4px 0 0;
+  margin: 3px 0 0;
   color: var(--aq-muted);
   font:
-    400 14.5px/1.4 var(--font-inter),
+    400 13.5px/1.4 var(--font-inter),
     sans-serif;
 }
 .fichaIcono {
   display: grid;
   place-items: center;
   flex: none;
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   border: 1px solid rgba(140, 190, 225, 0.3);
   border-radius: 14px;
   background: linear-gradient(160deg, #123a5c, #0a2236);
   color: var(--aq-text);
   box-shadow: 0 10px 24px -12px rgba(0, 150, 255, 0.5);
 }
+/* La tarjeta del proceso, como un expediente: cinta, cuerpo y casillas. */
 .fichaTarjeta {
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  column-gap: 14px;
+  grid-template-areas:
+    "cinta cinta cinta"
+    "avatar titulos flecha"
+    "datos datos datos";
+  gap: 10px 14px;
   align-items: center;
-  padding: 12px 14px;
-  border: 1px solid rgba(0, 217, 244, 0.35);
-  border-radius: 14px;
-  background: rgba(8, 36, 58, 0.72);
-  box-shadow: 0 12px 30px -16px rgba(0, 217, 244, 0.4);
+  padding: 0 14px 12px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background:
+    linear-gradient(160deg, rgba(11, 44, 70, 0.9), rgba(6, 28, 47, 0.9)) padding-box,
+    linear-gradient(
+        140deg,
+        color-mix(in srgb, var(--fam, #00d9f4) 75%, transparent),
+        rgba(140, 190, 225, 0.14) 55%
+      )
+      border-box;
+  box-shadow: 0 14px 34px -20px color-mix(in srgb, var(--fam, #00d9f4) 70%, transparent);
+  transition:
+    transform 0.3s var(--aq-suave),
+    box-shadow 0.3s;
+  /* Lleva `key` por proceso: cada cambio de pestaña entra con este fundido. */
+  animation: aqFicha 0.5s var(--aq-suave) both;
+}
+@keyframes aqFicha {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.fichaTarjeta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px -20px color-mix(in srgb, var(--fam, #00d9f4) 85%, transparent);
+}
+.fichaCinta {
+  grid-area: cinta;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+  margin: 0 -14px;
+  padding: 7px 14px;
+  border-bottom: 1px dashed rgba(140, 190, 225, 0.24);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fam, #00d9f4) 18%, transparent),
+    transparent 75%
+  );
+}
+.fichaTipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #e6f2fa;
+  font:
+    700 10.5px/1.3 var(--font-inter),
+    sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.fichaTipo > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--fam, var(--aq-cyan));
+}
+/* «Otros» no afirma subsistema: contorno punteado, como en el resto del sitio. */
+.fichaTarjeta[data-familia="otros"] .fichaTipo > span {
+  border: 1.5px dashed var(--aq-otros);
+  background: none;
+}
+.fichaNumero {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--aq-muted);
+  font: 500 11px/1.3 var(--font-mono, ui-monospace, monospace);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .fichaAvatar {
+  grid-area: avatar;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border: 1px solid color-mix(in srgb, var(--fam, #00d9f4) 50%, transparent);
   border-radius: 12px;
   background: color-mix(in srgb, var(--fam, #00d9f4) 14%, transparent);
   color: var(--fam, #00d9f4);
 }
 .fichaTitulos {
+  grid-area: titulos;
   min-width: 0;
 }
 .fichaTitulos h3 {
@@ -345,11 +832,11 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
   font:
-    600 16px/1.3 var(--font-inter),
+    600 15.5px/1.3 var(--font-inter),
     sans-serif;
 }
 /* Un único enlace estirado sobre la tarjeta: toda se puede pulsar sin anidar
-   enlaces; los accesos de debajo quedan por encima. */
+   enlaces. */
 .fichaTitulos h3 a {
   color: var(--aq-text);
   text-decoration: none;
@@ -358,87 +845,113 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 .fichaTitulos h3 a:focus-visible {
   outline: none;
 }
 .fichaTitulos h3 a:focus-visible::after {
   outline: 2px solid var(--aq-cyan);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .fichaTitulos p {
   margin: 3px 0 0;
+  overflow: hidden;
   color: var(--aq-muted);
   font:
     400 12.5px/1.4 var(--font-inter),
     sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .fichaFlecha {
+  grid-area: flecha;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border: 1px solid rgba(0, 217, 244, 0.6);
   border-radius: 50%;
   color: var(--aq-cyan);
   font-size: 17px;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.3s var(--aq-suave);
 }
+.fichaTarjeta:hover .fichaFlecha {
+  background: var(--aq-cyan);
+  color: #031625;
+  transform: translateX(3px);
+}
+/* Tres casillas rotuladas: estado · presupuesto · recepción de ofertas. */
 .fichaDatos {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 0;
-  margin: 10px 0 0;
+  grid-area: datos;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.15fr);
+  margin: 0;
   padding: 10px 0 0;
   border-top: 1px solid var(--aq-line);
   list-style: none;
+  color: var(--aq-text);
   font:
-    600 13px/1.3 var(--font-inter),
+    600 13.5px/1.3 var(--font-inter),
     sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 .fichaDatos li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 12px;
   border-left: 1px solid var(--aq-line);
 }
 .fichaDatos li:first-child {
-  padding: 2px 10px;
+  padding-left: 0;
+  border-left: 0;
+}
+.fichaDatos small {
+  color: var(--aq-muted);
+  font:
+    600 10px/1.3 var(--font-inter),
+    sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.fichaEstado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 8px;
   border: 1px solid var(--aq-muted);
   border-radius: 999px;
+  color: #c3d3e0;
+  font-size: 12.5px;
 }
-.fichaDatos li:nth-child(2) {
-  border-left: 0;
-  margin-left: 4px;
-}
-.fichaDatos li:last-child {
-  color: var(--aq-muted);
-  font-weight: 500;
-}
-.fichaDatos li > span {
-  width: 9px;
-  height: 9px;
-  border: 2px solid var(--aq-muted);
+.fichaEstado > span {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
+  background: var(--aq-muted);
 }
-.fichaDatos li[data-abierto] {
+.fichaDatos li[data-abierto] .fichaEstado {
   border-color: var(--aq-abierto);
   background: rgba(74, 222, 128, 0.1);
   color: var(--aq-abierto);
 }
-.fichaDatos li[data-abierto] > span {
-  border-color: var(--aq-abierto);
+.fichaDatos li[data-abierto] .fichaEstado > span {
+  background: var(--aq-abierto);
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.2);
 }
 .fichaVacio {
   margin: 0;
   padding: 16px 18px;
-  border: 1px solid var(--aq-line);
-  border-radius: 14px;
-  background: var(--aq-card);
-  color: var(--aq-muted);
+  border: 1px dashed rgba(140, 190, 225, 0.3);
+  border-radius: 16px;
+  background: rgba(3, 22, 37, 0.4);
+  color: #c3d3e0;
   font:
     15px/1.5 var(--font-inter),
     sans-serif;
@@ -446,6 +959,7 @@
 .fichaPie {
   display: flex;
   flex-direction: column;
+  margin-top: auto;
 }
 .fichaPieFila {
   display: flex;
@@ -464,12 +978,56 @@
 }
 .enlace:hover {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.enlace:focus-visible {
-  outline: 2px solid var(--aq-cyan);
-  outline-offset: 3px;
+/* Marketplace: solo texto y botón (2026-12-01, propuesta A: sin ilustraciones). */
+.marketplace {
+  display: flex;
+  align-items: center;
+  padding: clamp(16px, 1.6vw, 24px) clamp(16px, 1.8vw, 26px);
+  overflow: hidden;
+}
+.marketplaceTexto {
+  position: relative;
+  z-index: 1;
+}
+.marketplaceTexto h2 {
+  margin: 0;
+  font:
+    700 clamp(1.35rem, 1rem + 1vw, 1.9rem)/1.1 var(--font-inter),
+    sans-serif;
+  letter-spacing: -0.02em;
+  hyphens: manual;
+  text-wrap: balance;
+}
+.marketplaceTexto p:not(.eyebrow) {
+  margin: 10px 0 14px;
+  color: #cfe0ee;
+  font:
+    400 14px/1.5 var(--font-inter),
+    sans-serif;
+}
+.marketplaceTexto .eyebrow {
+  margin-bottom: 8px;
+  font-size: 11px;
 }
 /* ── Adaptación ───────────────────────────────────────────────────────────── */
+/* Escritorio estrecho: los botones pueden pasar a dos filas. */
+@media (min-width: 900px) and (max-width: 1359px) {
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.13em;
+  }
+  .ctaPrimario,
+  .ctaSecundario {
+    min-height: 50px;
+    padding: 0 20px;
+    font-size: 15px;
+  }
+  .ctaSecundario {
+    padding-left: 13px;
+  }
+}
 @media (max-width: 1099px) {
   /* Las familias pasan sobre el mapa, en fila. */
   .familias {
@@ -480,24 +1038,32 @@
     grid-template-areas: "familias" "mapa" "escala";
     grid-template-rows: none;
     --mapa-alto: 520px;
-    row-gap: 12px;
+    row-gap: 14px;
   }
   .tarjetas {
     flex-direction: row;
   }
   .tarjeta {
     flex: 1 1 0;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    min-height: 0;
-    padding: 10px 12px;
+  }
+  .tarjeta:hover,
+  .tarjeta[aria-selected="true"] {
+    transform: translateY(-4px);
+  }
+  @keyframes aqEntraDerecha {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
   }
 }
 @media (max-width: 899px) {
-  .grid {
+  .grid,
+  .franja {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 24px;
+  }
+  .grid {
     align-items: start;
   }
 }
@@ -505,12 +1071,32 @@
   .tarjetas {
     flex-direction: column;
   }
-  .tarjeta {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
+  .tarjeta:hover,
+  .tarjeta[aria-selected="true"] {
+    transform: none;
   }
   .acciones > a {
     flex: 1 1 100%;
+    padding-inline: 16px;
+  }
+  .marketplace {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: clamp(16px, 1.8vw, 26px);
+  }
+  .fichaDatos {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .fichaDatos li:nth-child(3) {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .capaPista {
+    text-align: center;
+  }
+  /* Menos relieve: en un teléfono el país es pequeño y el canto lo empasta. */
+  .mapaCaja {
+    transform: perspective(1300px) rotateX(9deg);
   }
 }

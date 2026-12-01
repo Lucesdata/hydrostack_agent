@@ -26,6 +26,7 @@ import styles from "./hero-territorial.module.css";
 import v3 from "./hero-v3.module.css";
 import FamiliaCards from "./FamiliaCards";
 import FeaturedLiveProcess from "./FeaturedLiveProcess";
+import { useBaliza } from "./escena";
 
 /**
  * El hero de la portada: «Explora el mapa. Entiende cada proceso.» con los
@@ -41,10 +42,10 @@ import FeaturedLiveProcess from "./FeaturedLiveProcess";
  *
  * Un solo estado, la pestaña elegida, y **siempre hay una**: por defecto la
  * primera con proceso. La cambian las pestañas (clic o flechas del teclado),
- * señalar un anclaje o una etiqueta del mapa. Desde el 2026-11-11 (propuesta A,
- * «corporativo sereno») **no hay recorrido automático**: nada cambia solo.
- * Tampoco halo, línea de vista previa ni el bloque de soluciones: esos accesos
- * viven en la banda bajo el hero (`SolucionesBanda`).
+ * señalar un anclaje o una etiqueta del mapa, y el recorrido, que pasa por las
+ * pestañas con proceso cada `INTERVALO_RECORRIDO` ms y se detiene al señalar o
+ * enfocar la ficha o el mapa, con «Pausar recorrido» y si el sistema pide
+ * reducir el movimiento.
  *
  * Con `conteos` (PR 2, 2026-10-07) el mapa es coroplético por familia: la
  * pestaña elegida enciende su capa (`data-capa` en la raíz del mapa; el SVG ya
@@ -62,6 +63,7 @@ export default function HeroTerritorialV3({
   conteos = null,
   fondo = null,
   mensaje = null,
+  marketplace = null,
 }) {
   const [eleccion, setEleccion] = useState(null);
   const mapaRef = useRef(null);
@@ -93,6 +95,8 @@ export default function HeroTerritorialV3({
     [conteos, procesos]
   );
   useActivoEnMapa(mapaRef, activo, familias);
+  // La baliza late sobre el anclaje que el efecto anterior marcó como activo.
+  const baliza = useBaliza(mapaRef, activo);
   // Un solo grupo: el mapa del servidor dibujó los tres destacados.
   useGrupoEnMapa(mapaRef, 0, familiasDpto);
 
@@ -174,7 +178,11 @@ export default function HeroTerritorialV3({
   );
 
   return (
-    <section className={`${styles.hero} ${v3.hero}`} aria-labelledby="aq-hero-title">
+    <section
+      className={`${styles.hero} ${v3.hero}`}
+      aria-labelledby="aq-hero-title"
+      data-familia={activa?.familia ?? undefined}
+    >
       {fondo}
       <div className={styles.contenedor}>
         <div className={v3.grid}>
@@ -200,19 +208,41 @@ export default function HeroTerritorialV3({
               )}
             </div>
             <div className={v3.mapaCol}>
-              <div className={v3.mapaCaja}>
-                <div
-                  ref={mapaRef}
-                  className={styles.map}
-                  data-capa={capa ?? undefined}
-                  data-familia={capa ?? undefined}
-                  onPointerOver={alSenalarMapa}
-                  onClick={alPulsarMapa}
-                  onFocus={alSenalarMapa}
-                >
-                  {mapa}
+              <div className={v3.escena}>
+                <div className={v3.flota}>
+                  <div className={v3.mapaCaja}>
+                    <div
+                      ref={mapaRef}
+                      className={styles.map}
+                      data-capa={capa ?? undefined}
+                      data-familia={capa ?? undefined}
+                      onPointerOver={alSenalarMapa}
+                      onClick={alPulsarMapa}
+                      onFocus={alSenalarMapa}
+                    >
+                      {mapa}
+                    </div>
+                    {baliza ? (
+                      <span
+                        className={v3.baliza}
+                        data-familia={baliza.familia}
+                        style={{
+                          "--bx": baliza.x.toFixed(2),
+                          "--by": baliza.y.toFixed(2),
+                          "--bex": baliza.ex.toFixed(3),
+                          "--bey": baliza.ey.toFixed(3),
+                        }}
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                  </div>
                 </div>
               </div>
+              {/* Una sola línea: cómo se abre un departamento, un gesto que no se
+                  descubría solo. La capa ya la dicen las pestañas. */}
+              {capa ? (
+                <p className={v3.capaPista}>Pulsa un departamento para ver sus procesos</p>
+              ) : null}
               {!mapa ? (
                 <p className={styles.noData}>El mapa no está disponible en este momento.</p>
               ) : null}
@@ -266,6 +296,7 @@ export default function HeroTerritorialV3({
               pie={pieFicha}
             />
           </div>
+          {marketplace}
         </div>
         {/* Solo al elegir a mano: el recorrido no se anuncia. */}
         <p className="sr-only" role="status">

@@ -373,7 +373,28 @@ territorial, paleta, perfil anónimo— están en
 
 Estas instrucciones son **obligatorias** y definen el comportamiento del
 agente sobre este repositorio. Cualquier cambio debe documentarse aquí.
-Última actualización: 2026-11-10 (Commercial & Supply Intelligence, al final); antes, 2026-10-07 (hero con tres destacados: una pestaña por familia con su proceso más relevante); antes, 2026-10-06 (hero con ficha central: una ficha con navegación y una sola etiqueta flotante en el mapa); antes, 2026-10-05 (minificha con tope de 236 px; vitrina: fase 0, buscador propio, tarjeta con encaje y Radar, conviviendo con el buscador guiado de Explorar; minificha con estructura de tarjeta; barra de la portada en píldora flotante; el horizonte de luz del hero se probó y se retiró el mismo día; hero con cinco minifichas, recuadro de islas y país más grande; antes, 2026-10-02: hero «Explora el mapa» y franja de la ficha; antes, 2026-10-01: bloque de decisión en la ficha; zona fuera de cobertura en revisar; plazo desde la recepción de ofertas; hero v2: vista país, semáforo en los destacados).
+Última actualización: 2026-11-11 (hero «carta hidrográfica»); antes, 2026-11-10 (Commercial & Supply Intelligence, al final); antes, 2026-10-07 (hero con tres destacados: una pestaña por familia con su proceso más relevante); antes, 2026-10-06 (hero con ficha central: una ficha con navegación y una sola etiqueta flotante en el mapa); antes, 2026-10-05 (minificha con tope de 236 px; vitrina: fase 0, buscador propio, tarjeta con encaje y Radar, conviviendo con el buscador guiado de Explorar; minificha con estructura de tarjeta; barra de la portada en píldora flotante; el horizonte de luz del hero se probó y se retiró el mismo día; hero con cinco minifichas, recuadro de islas y país más grande; antes, 2026-10-02: hero «Explora el mapa» y franja de la ficha; antes, 2026-10-01: bloque de decisión en la ficha; zona fuera de cobertura en revisar; plazo desde la recepción de ofertas; hero v2: vista país, semáforo en los destacados).
+
+**CTA del hero (2026-11-12).** «Marketplace de oportunidades» enlaza a
+`/marketplace` y «Ver cómo funciona» conserva `/licitaciones/como-participar`.
+Se retira del hero el activador del buscador guiado y la fila de Soluciones
+AquaLicita. Las rutas de los servicios y la vitrina siguen disponibles. El mapa,
+las tarjetas por familia, Ficha Viva y la vista previa del Marketplace conservan
+sus fuentes y su comportamiento.
+
+**Marketplace híbrido, Fase 4 (2026-11-12, #185). El mismo día reemplaza a «Gemelos digitales»:** sale la página `/gemelos-digitales` (308 a `/marketplace`), su pestaña, su servicio y la tarjeta de la franja del hero (`MarketplacePreview`, slot `marketplace`); entran la pestaña «Marketplace» (primera del menú, catálogo `seccionesHome`) y un botón en el hero. Lo que sigue describe el marketplace.
+Ruta de revisión `/marketplace` (`noindex`, dinámica) que **no sustituye** la portada
+ni la vitrina: buscador GET con los parámetros de la vitrina, tres familias
+(`tipo=potable|residual|redes`), indicadores y tarjetas sobre la misma consulta
+(`src/lib/marketplace/consulta.ts` reutiliza `condicionAbierto()` y
+`condicionesDeFiltros()`: lista, mapa e indicadores no pueden discrepar). Mapa 3D
+con Three.js directo (`three@0.187.0`, diferido y sin SSR, solo ≥ 1024 px, sin
+movimiento reducido y con WebGL) sobre el mismo fondo, y mapa 2D de servidor como
+alternativa; el `<select>` y la lista de departamentos son el equivalente HTML. Los
+marcadores son agregados por departamento: la ubicación es la sede de la entidad.
+Sin migraciones. Evidencia por criterio A01–A12, lo no verificado y las decisiones
+en `docs/marketplace-fase4/EVIDENCIA.md`. No implica despliegue ni aprobación con
+datos vivos.
 
 ## graphify
 
@@ -385,6 +406,24 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 
+
+**Hero «corporativo sereno» (2026-12-01, rama `ccr-b5ec5333-bebzvg`, sobre la «carta
+hidrográfica»).** El usuario pidió un hero menos cargado y más empresarial; se
+eligió la propuesta A y se rehízo sobre el hero actual de `main` (la primera
+versión, de 2026-11-11, quedó obsoleta tras #183–#189). Se conservan: contrato de
+datos, pestañas de familia, mapa de servidor con su despiece estático y su
+inclinación fija, baliza del proceso activo, panel de región, Ficha Viva y el
+Marketplace como CTA principal. **Salieron:** el fondo animado (luz, curvas de
+nivel, retícula y cauces: ahora `HeroBackground` es un degradado plano), el
+recorrido automático con «Pausar recorrido», la barra de turno, la inclinación
+hacia el puntero y el flotado del mapa, el armado al cargar, el pulso de la
+baliza (queda un anillo fijo), el brillo del titular, la cuenta de cifras de las
+tarjetas, la plataforma con anillos, el rótulo «Capa · …» y la línea de vista
+previa móvil (queda una sola pista: «Pulsa un departamento…»), y las tres
+ilustraciones del Marketplace (queda texto y botón). Nada cambia solo: solo
+responde al usuario. `useRecorrido` y `useInclinacion` quedan como hooks sin uso
+en el hero. No volver a añadir animaciones ambientales ni imágenes decorativas al
+primer pantallazo sin una razón medida.
 
 **Portada en tres secciones (2026-10-22, rama `ccr-458ae577-hfois8`).** Decisión
 del usuario: la portada son tres y no se apilan más sin una razón medida —
@@ -405,19 +444,6 @@ colores se miden en `contraste-tu-perfil.test.ts`. La miniatura del semáforo
 (`semaforo.webp`) se generó pero no se usa. No añadir precios, preguntas
 frecuentes ni mercado a la portada.
 
-**Hero «corporativo sereno» (2026-11-11, rama `ccr-b5ec5333-bebzvg`).** El usuario
-pidió un hero menos cargado y más empresarial; se eligió la propuesta A. Queda
-un primer pantallazo de tres niveles: mensaje (eyebrow de una línea, H1, frase,
-un botón principal y uno secundario), mapa con las tres pestañas de familia y
-la Ficha Viva sola debajo. **Salieron del hero:** el bloque «Soluciones» (ahora
-`SolucionesBanda`, una fila de enlaces de texto bajo el hero, mismos destinos de
-`serviciosDelHero`), Gemelos digitales (sigue en esa banda y en
-`/gemelos-digitales`; se borró `DigitalTwinsPreview`), el halo, la línea de vista
-previa móvil, el recorrido automático y «Pausar recorrido» (nada cambia solo;
-`useRecorrido` queda como hook sin uso en el hero), la foto de montañas (fondo
-plano azul noche) y el trazo bajo «saneamiento.». No añadir otra vez servicios,
-animaciones ni imágenes al primer pantallazo sin una razón medida.
-
 **Hero V3.1 (2026-11-01, rama `claude/hero-territorial-v3`, sin PR).** Sustituye la
 composición del hero: mensaje «Oportunidades reales en agua y saneamiento.», el
 mapa con las tres familias como tarjetas-pestaña (cifra real de
@@ -427,6 +453,19 @@ digitales» (`/gemelos-digitales`, página informativa; la planta es una
 ilustración y sus lecturas están rotuladas como demostrativas). Componentes en
 `hero-territorial/HeroTerritorialV3.jsx` y `hero-v3.module.css`; fondo y planta
 en `public/portada/hero/`. Inventario, verificación y diferencias pendientes:
+`docs/hero-v3/README.md`.
+
+**Hero «carta hidrográfica» (2026-11-11, rama `ccr-4e3c012c-il7hwe`, sin PR).** Rediseño
+visual del hero V3.1 pedido por el usuario; datos, pestañas y SVG de servidor no cambian.
+Fondo **dibujado con código y animado** (`HeroBackground.jsx`: luz, curvas de nivel de
+`scripts/portada/curvas-nivel.mjs`, trama y cauces), que sustituye a la fotografía: es la
+excepción explícita a la portada «sin fondo animado» del 2026-09-27, y por eso lo continuo
+usa solo `transform`/`opacity` y se detiene con «reducir movimiento». Mapa **despiezado**:
+cada departamento lleva `--ex`/`--ey`/`--i` (`src/lib/mapa/explosion.ts`), se arma al cargar,
+flota, se inclina hacia el puntero (`hero-territorial/escena.js`) y una baliza HTML marca el
+proceso activo; el SVG no se reordena. Tarjetas de familia con medidor de «reciben ofertas
+hoy» y barra del turno; Ficha Viva como expediente; «Pausar recorrido» junto al mapa. Barra
+oscura en tres zonas con enlaces en cápsula y `data-scrolled`. Detalle y lo no medido:
 `docs/hero-v3/README.md`.
 
 ## Landing — Hero Territorial V2 (PR #54, 2026-09-25)
@@ -981,6 +1020,16 @@ y detención por visibilidad o movimiento reducido. El enlace extendido sigue
 yendo a `/proyectos-adjudicados`; el Radar conserva su imagen. El modelo mantiene
 licencia MIT de Three.js y no entra en el bundle inicial. Plan:
 `docs/superpowers/plans/2026-11-04-adjudicados-agua-viva.md`.
+**Sustituido el 2026-12-01 por `PlantaViva.jsx`** (pedido del usuario: la escena
+ralentizaba la portada). Agua Viva descargaba ≈534 KB comprimidos (Three.js entero
+y una textura de agua) y pintaba en WebGL tres veces por fotograma (escena,
+reflejo del agua, reflejo del charco) con sombras suaves. Ahora es la ilustración
+estática `planta-adjudicados.webp` (95 KB, `loading="lazy"`) con ondas, un brillo
+sobre la lámina y la baliza en CSS: solo `transform`/`opacity`, sin iframe ni
+JavaScript salvo el botón de pausa; con «reducir movimiento» queda quieta y sin
+botón. Las capas van en una caja con la proporción de la imagen (unidades de
+contenedor) y la elipse del agua está medida sobre ella. La carpeta `agua-viva/`
+salió del repo; su estado previo está en git. No volver a meter WebGL en esta tarjeta.
 
 **Commercial & Supply Intelligence (2026-11-09/10, rama `ccr-ea66965f-gl40ez`, sin PR ni
 despliegue).** Capa comercial para empresas (también internacionales) sobre el mismo

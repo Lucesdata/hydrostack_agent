@@ -375,18 +375,130 @@
   bottom: 18px;
   mask-image: linear-gradient(90deg, transparent, #000 12%);
 }
-.animatedScene iframe {
-  border: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  background: transparent;
-  pointer-events: none;
+.animatedScene {
+  container-type: size;
 }
-.animatedScene img {
+/* Caja con la proporción de la ilustración (1100×733), centrada como un
+   `object-fit: contain`: así los porcentajes de las capas caen sobre el agua. */
+.planta {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100cqw, 100cqh * 1100 / 733);
+  height: min(100cqh, 100cqw * 733 / 1100);
+}
+.planta img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+}
+/* Lámina de agua del clarificador, medida sobre la imagen: centro (717, 352),
+   semiejes 300 × 94 px. Recorta las ondas y el brillo a la elipse. */
+.lamina {
+  position: absolute;
+  left: 37.9%;
+  top: 35.2%;
+  width: 54.5%;
+  height: 25.6%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+/* Solo transform y opacity: las anima el compositor. Quietas, no se ven. */
+.onda {
+  position: absolute;
+  left: 48%;
+  top: 45%;
+  width: 100%;
+  height: 100%;
+  border: 2px solid rgb(170 240 255 / 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.08);
+  animation: plantaOnda 7.5s linear infinite;
+  will-change: transform, opacity;
+}
+.onda:nth-child(2) {
+  animation-delay: -2.5s;
+}
+.onda:nth-child(3) {
+  animation-delay: -5s;
+}
+.brillo {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 32%;
+  height: 140%;
+  background: linear-gradient(100deg, transparent, rgb(210 250 255 / 0.2) 50%, transparent);
+  opacity: 0;
+  transform: translateX(-120%) skewX(-20deg);
+  animation: plantaBrillo 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+/* Baliza del techo de la caseta. */
+.baliza {
+  position: absolute;
+  left: 85.3%;
+  top: 11.9%;
+  width: 3.2%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(150 245 255 / 0.9), rgb(0 216 239 / 0) 70%);
+  opacity: 0.7;
+  transform: translate(-50%, -50%);
+  animation: plantaBaliza 2.6s ease-in-out infinite;
+}
+.planta[data-paused] .onda,
+.planta[data-paused] .brillo,
+.planta[data-paused] .baliza {
+  animation-play-state: paused;
+}
+@keyframes plantaOnda {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.08);
+  }
+  15% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+@keyframes plantaBrillo {
+  0%,
+  15% {
+    opacity: 0;
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  50% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: translateX(330%) skewX(-20deg);
+  }
+}
+@keyframes plantaBaliza {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onda,
+  .brillo,
+  .baliza {
+    animation: none;
+  }
+  .pauseScene {
+    display: none;
+  }
 }
 .pauseScene {
   position: absolute;

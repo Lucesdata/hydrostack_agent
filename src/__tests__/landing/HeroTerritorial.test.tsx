@@ -3,11 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import HeroTerritorial from "@/src/components/landing/hero-territorial/HeroTerritorialV3";
 import HeroMessage from "@/src/components/landing/hero-territorial/HeroMessage";
-import SolucionesBanda from "@/src/components/landing/hero-territorial/SolucionesBanda";
+import MarketplacePreview from "@/src/components/landing/hero-territorial/MarketplacePreview";
 import { procesoPortada } from "./fixtures-portada";
 
-// El mensaje llega como hueco de servidor desde `app/page.js`.
-const huecos = { mensaje: <HeroMessage /> };
+// El mensaje y el marketplace llega como huecos de servidor desde `app/page.js`.
+const huecos = { mensaje: <HeroMessage />, marketplace: <MarketplacePreview /> };
 
 /**
  * El hero con los tres destacados (spec 2026-10-07-hero-tres-destacados; antes,
@@ -49,19 +49,26 @@ describe("HeroTerritorial", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     // Sin título visible sobre las tarjetas (2026-10-04): la lista se nombra sola.
     expect(html).not.toContain("Procesos para explorar</h2>");
-    // «Ficha Viva» es h2 bajo el h1; el objeto, h3. Sin gemelos en el hero (2026-11-11).
+    // «Ficha Viva» y «Marketplace» son h2 bajo el h1; el objeto, h3.
     expect(html).toContain('<h2 id="aq-ficha-titulo">Ficha Viva</h2>');
-    expect(html).not.toContain("aq-gemelos-titulo");
+    expect(html).toContain('<h2 id="aq-marketplace-titulo">');
   });
 
-  it("incluye búsqueda guiada y conserva el mapa sin ficha individual ni lista de departamentos", () => {
-    // Desde el 2026-10-05 el modal envía a la vitrina, el único buscador.
-    expect(html).toContain('action="/licitaciones"');
-    expect(html).not.toContain("/licitaciones/explorar");
-    expect(html).toContain('name="tipo"');
-    expect(html).toContain('name="actividad"');
-    expect(html).toContain('name="numero"');
-    expect(html).not.toContain("Busca por entidad u objeto");
+  it("prioriza el marketplace y conserva la guía como segundo acceso", () => {
+    const mensaje = renderToStaticMarkup(<HeroMessage />);
+    const enlaces = [...mensaje.matchAll(/<a[^>]*href="([^"]+)"[^>]*>/g)];
+    expect(enlaces.map((enlace) => enlace[1])).toEqual([
+      "/marketplace",
+      "/licitaciones/como-participar",
+    ]);
+    expect(mensaje).toContain("Marketplace de oportunidades");
+    expect(mensaje).toContain("Ver cómo funciona");
+    expect(mensaje).not.toMatch(
+      /Explorar oportunidades|Soluciones AquaLicita|Radar institucional|Proyectos adjudicados|Inteligencia Comercial|Talent Intelligence/
+    );
+  });
+
+  it("conserva el mapa sin ficha individual ni lista de departamentos", () => {
     expect(html).not.toContain("PROCESO SECOP II");
     expect(html).not.toContain("Objeto · Presupuesto · Plazos · Requisitos");
     expect(html).not.toContain("como lista");
@@ -75,16 +82,6 @@ describe("HeroTerritorial", () => {
     expect(html.match(new RegExp(`href="${p.href}"`, "g"))).toHaveLength(1);
     // Sin los accesos a secciones ni los tres pasos (2026-11-02).
     expect(html).not.toContain("#ficha-dinero");
-    // Las soluciones ya no van en el hero: viven en la banda de debajo.
-    expect(html).not.toContain("Soluciones AquaLicita");
-    const banda = renderToStaticMarkup(<SolucionesBanda />);
-    expect(banda).toContain("Soluciones AquaLicita");
-    expect(banda).toContain("Inteligencia Comercial");
-    expect(banda).toContain("Talent Intelligence");
-    expect(banda).toContain("Gemelos digitales");
-    expect(banda).toContain('href="/comercial"');
-    expect(banda).toContain('href="/talento"');
-    expect(banda).toContain('href="/gemelos-digitales"');
     for (const otro of cinco.slice(1)) expect(html).not.toContain(`href="${otro.href}`);
   });
 
@@ -130,7 +127,7 @@ describe("HeroTerritorial", () => {
     expect(sinPotable).toContain(`href="${cinco[1].href}`);
   });
 
-  it("sin la línea de vista previa del mapa (2026-11-11): la ficha lo dice todo", () => {
+  it("sin la línea de vista previa del mapa (2026-12-01): la ficha lo dice todo", () => {
     expect(html).not.toContain("<strong>Valle del Cauca</strong> · $2.450 M");
     expect(html).not.toContain("Desliza las tarjetas");
   });
@@ -185,15 +182,15 @@ describe("HeroTerritorial", () => {
     expect(html).not.toMatch(/\b1 – 10\b|procesos abiertos por departamento/i);
   });
 
-  it("sin recorrido automático: nada cambia solo (2026-11-11)", () => {
+  it("sin recorrido automático: nada cambia solo (2026-12-01)", () => {
     expect(html).not.toContain("Pausar recorrido");
-    const uno = renderToStaticMarkup(<HeroTerritorial destacados={conUno(cinco[0])} />);
-    expect(uno).not.toContain("Pausar recorrido");
+    expect(html).not.toContain("Reanudar recorrido");
     const fuente = readFileSync(
       "src/components/landing/hero-territorial/HeroTerritorialV3.jsx",
       "utf8"
     );
     expect(fuente).not.toContain("useRecorrido");
+    expect(fuente).not.toContain("useInclinacion");
   });
 
   it("error de carga: aviso, sin pestañas ni tarjetas", () => {
