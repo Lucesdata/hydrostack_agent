@@ -995,6 +995,16 @@ y detención por visibilidad o movimiento reducido. El enlace extendido sigue
 yendo a `/proyectos-adjudicados`; el Radar conserva su imagen. El modelo mantiene
 licencia MIT de Three.js y no entra en el bundle inicial. Plan:
 `docs/superpowers/plans/2026-11-04-adjudicados-agua-viva.md`.
+**Sustituido el 2026-12-01 por `PlantaViva.jsx`** (pedido del usuario: la escena
+ralentizaba la portada). Agua Viva descargaba ≈534 KB comprimidos (Three.js entero
+y una textura de agua) y pintaba en WebGL tres veces por fotograma (escena,
+reflejo del agua, reflejo del charco) con sombras suaves. Ahora es la ilustración
+estática `planta-adjudicados.webp` (95 KB, `loading="lazy"`) con ondas, un brillo
+sobre la lámina y la baliza en CSS: solo `transform`/`opacity`, sin iframe ni
+JavaScript salvo el botón de pausa; con «reducir movimiento» queda quieta y sin
+botón. Las capas van en una caja con la proporción de la imagen (unidades de
+contenedor) y la elipse del agua está medida sobre ella. La carpeta `agua-viva/`
+salió del repo; su estado previo está en git. No volver a meter WebGL en esta tarjeta.
 
 **Commercial & Supply Intelligence (2026-11-09/10, rama `ccr-ea66965f-gl40ez`, sin PR ni
 despliegue).** Capa comercial para empresas (también internacionales) sobre el mismo
