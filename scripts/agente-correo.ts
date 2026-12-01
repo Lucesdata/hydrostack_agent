@@ -1,0 +1,296 @@
+/**
+ * Piloto de correo del agente (docs/agent/correo-piloto.md). Lo opera una persona.
+ *
+ *   npm run agente:correo -- preparar  --proceso CO1.REQ.11443426 --nits 800176931,800190821
+ *   npm run agente:correo -- responder --proceso CO1.REQ.11443426 --nit 800190821 --clave PTAP
+ *   npm run agente:correo -- enviar    --borrador <archivo> --aprobar <hash> [--personal-revisado] [--identidad-revisada]
+ *   npm run agente:correo -- baja      --correo comercial@empresa.com
+ *   npm run agente:correo -- estado
+ *
+ * `preparar` y `responder` solo leen datos abiertos y escriben borradores en
+ * `.local/agente/` (fuera de git: llevan el correo del destinatario). `enviar`
+ * vuelve a leer SECOP, reconstruye el mensaje y solo envía si el hash coincide con
+ * el aprobado, la bandera AQ_AGENT_EMAIL_ENABLED=1 está puesta, el proceso sigue
+ * abierto con 48 h de margen, el destinatario no se dio de baja y no se envió antes.
+ *
+ * Interino hasta AG-02: el registro de envíos y de bajas es un archivo local. Un
+ * solo operador, una sola máquina.
+ */
+import "./_env";
+import { createHash } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import {
+  leerAntecedentes,
+  leerCompetidores,
+  leerContactoEmpresa,
+  leerProceso,
+  prioridadDeObjeto,
+} from "@/src/lib/agent/email/secop-abierto";
+import { construirPrimerCorreo, construirRespuestaInteres } from "@/src/lib/agent/email/mensajes";
+import {
+  claveIdempotencia,
+  hashMensaje,
+  mismaRazonSocial,
+  puedeEnviar,
+} from "@/src/lib/agent/email/politica";
+import { enviarCorreoAgente } from "@/src/lib/agent/email/enviar";
+import type { MensajeCorreo } from "@/src/lib/agent/email/tipos";
+
+const DIR = path.resolve(".local/agente");
+const BORRADORES = path.join(DIR, "borradores");
+const REGISTRO = path.join(DIR, "envios.jsonl");
+const BAJAS = path.join(DIR, "bajas.txt");
+/** Competidores: contratos firmados desde esta fecha. */
+const DESDE_COMPETIDORES = "2022-01-01";
+
+type Finalidad = "inicial" | "respuesta";
+interface Borrador {
+  finalidad: Finalidad;
+  procesoId: string;
+  nit: string;
+  clave?: string;
+  destinatario: string;
+  hash: string;
+  preparadoEn: string;
+}
+interface RegistroEnvio {
+  clave: string;
+  estado: "enviado" | "rechazado" | "ambiguo";
+  procesoId: string;
+  nit: string;
+  finalidad: Finalidad;
+  idProveedor?: string;
+  error?: string;
+  en: string;
+}
+
+function args(): Record<string, string | true> {
+  const a: Record<string, string | true> = {};
+  const v = process.argv.slice(3);
+  for (let i = 0; i < v.length; i++) {
+    if (!v[i].startsWith("--")) continue;
+    const k = v[i].slice(2);
+    a[k] = v[i + 1] && !v[i + 1].startsWith("--") ? v[++i] : true;
+  }
+  return a;
+}
+const req = (a: Record<string, string | true>, k: string): string => {
+  const v = a[k];
+  if (typeof v !== "string" || !v) throw new Error(`Falta --${k}`);
+  return v;
+};
+const huellaCorreo = (c: string) =>
+  createHash("sha256").update(c.trim().toLowerCase()).digest("hex");
+
+function leerRegistro(): RegistroEnvio[] {
+  if (!existsSync(REGISTRO)) return [];
+  return readFileSync(REGISTRO, "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => JSON.parse(l) as RegistroEnvio);
+}
+function suprimido(correo: string): boolean {
+  return (
+    existsSync(BAJAS) && readFileSync(BAJAS, "utf8").split("\n").includes(huellaCorreo(correo))
+  );
+}
+
+/** Construye el mensaje con datos frescos. Lo usan preparar, responder y enviar. */
+async function construir(
+  finalidad: Finalidad,
+  procesoId: string,
+  nit: string,
+  clave?: string
+): Promise<{
+  m: MensajeCorreo;
+  destinatario: string;
+  tipoCorreo: string;
+  proceso: Awaited<ReturnType<typeof leerProceso>>;
+  identidadCoincide: boolean;
+  nombresEnContratos: string[];
+}> {
+  const proceso = await leerProceso(procesoId);
+  const empresa = await leerContactoEmpresa(nit);
+  if (!empresa) throw new Error("sin correo de la empresa en SECOP II");
+  if (empresa.tipoCorreo === "invalido")
+    throw new Error("el correo registrado en SECOP II no es una dirección válida");
+  const antecedentes = await leerAntecedentes(
+    nit,
+    proceso.tipoContrato,
+    prioridadDeObjeto(proceso.objeto)
+  );
+  const nombresEnContratos = [
+    ...new Set(
+      antecedentes
+        .slice(0, 3)
+        .map((a) => a.nombreProveedor ?? "")
+        .filter(Boolean)
+    ),
+  ];
+  const identidadCoincide = nombresEnContratos.every((n) =>
+    mismaRazonSocial(n, empresa.razonSocial)
+  );
+  let m: MensajeCorreo;
+  if (finalidad === "inicial") {
+    m = construirPrimerCorreo(proceso, empresa, antecedentes);
+  } else {
+    if (!clave)
+      throw new Error("Falta --clave (palabra del objeto para buscar competidores, p. ej. PTAP)");
+    const competidores = await leerCompetidores(proceso.tipoContrato, clave, DESDE_COMPETIDORES);
+    m = construirRespuestaInteres(
+      proceso,
+      empresa,
+      competidores,
+      Number(DESDE_COMPETIDORES.slice(0, 4))
+    );
+  }
+  return {
+    m,
+    destinatario: empresa.correo,
+    tipoCorreo: empresa.tipoCorreo,
+    proceso,
+    identidadCoincide,
+    nombresEnContratos,
+  };
+}
+
+function guardarBorrador(b: Borrador, m: MensajeCorreo, tipoCorreo: string, aviso: string): string {
+  mkdirSync(BORRADORES, { recursive: true });
+  const base = path.join(BORRADORES, `${b.procesoId}__${b.nit}__${b.finalidad}`);
+  writeFileSync(`${base}.json`, JSON.stringify(b, null, 2));
+  writeFileSync(
+    `${base}.txt`,
+    `Para: ${b.destinatario} (${tipoCorreo})\n${aviso}Asunto: ${m.asunto}\n\n${m.texto}\n`
+  );
+  writeFileSync(`${base}.html`, m.html);
+  return `${base}.json`;
+}
+
+async function preparar(finalidad: Finalidad, procesoId: string, nits: string[], clave?: string) {
+  for (const nit of nits) {
+    try {
+      const { m, destinatario, tipoCorreo, identidadCoincide, nombresEnContratos } =
+        await construir(finalidad, procesoId, nit, clave);
+      const aviso = identidadCoincide
+        ? ""
+        : `REVISAR IDENTIDAD: los contratos citados figuran como «${nombresEnContratos.join("», «")}»\n`;
+      const hash = hashMensaje(destinatario, m.asunto, m.texto);
+      const archivo = guardarBorrador(
+        {
+          finalidad,
+          procesoId,
+          nit,
+          clave,
+          destinatario,
+          hash,
+          preparadoEn: new Date().toISOString(),
+        },
+        m,
+        tipoCorreo,
+        aviso
+      );
+      console.log(
+        `\n${nit} · ${tipoCorreo}${identidadCoincide ? "" : " · REVISAR IDENTIDAD"}\n  revisar: ${archivo.replace(/\.json$/, ".txt")}`
+      );
+      console.log(
+        `  aprobar: npm run agente:correo -- enviar --borrador ${archivo} --aprobar ${hash}`
+      );
+    } catch (e) {
+      console.error(`${nit}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+}
+
+async function enviar(
+  archivo: string,
+  aprobado: string,
+  personalRevisado: boolean,
+  identidadRevisada: boolean
+) {
+  const b = JSON.parse(readFileSync(archivo, "utf8")) as Borrador;
+  const { m, destinatario, tipoCorreo, proceso, identidadCoincide } = await construir(
+    b.finalidad,
+    b.procesoId,
+    b.nit,
+    b.clave
+  );
+  const hashActual = hashMensaje(destinatario, m.asunto, m.texto);
+  const clave = claveIdempotencia(b.procesoId, b.nit, b.finalidad, hashActual);
+  const previos = leerRegistro().filter((r) => r.clave === clave);
+  const veredicto = puedeEnviar({
+    banderaActiva: process.env.AQ_AGENT_EMAIL_ENABLED === "1",
+    hashAprobado: aprobado,
+    hashActual,
+    estadoApertura: proceso.estadoApertura,
+    cierreFuente: proceso.cierreFuente,
+    ahora: new Date(),
+    suprimido: suprimido(destinatario),
+    yaEnviado: previos.some((r) => r.estado === "enviado"),
+    envioAmbiguo: previos.some((r) => r.estado === "ambiguo"),
+    tipoCorreo: tipoCorreo as never,
+    personalRevisado,
+    identidadCoincide,
+    identidadRevisada,
+  });
+  if (!veredicto.ok) {
+    console.error(`BLOQUEADO: ${veredicto.motivo}`);
+    process.exitCode = 2;
+    return;
+  }
+  const r = await enviarCorreoAgente(destinatario, m, clave);
+  const fila: RegistroEnvio = {
+    clave,
+    estado: r.estado,
+    procesoId: b.procesoId,
+    nit: b.nit,
+    finalidad: b.finalidad,
+    ...(r.estado === "enviado" ? { idProveedor: r.idProveedor } : { error: r.error }),
+    en: new Date().toISOString(),
+  };
+  mkdirSync(DIR, { recursive: true });
+  appendFileSync(REGISTRO, JSON.stringify(fila) + "\n");
+  console.log(
+    `${r.estado.toUpperCase()}${r.estado === "enviado" ? ` · id ${r.idProveedor}` : ` · ${r.error}`}`
+  );
+  if (r.estado !== "enviado") process.exitCode = 1;
+}
+
+async function main() {
+  const cmd = process.argv[2];
+  const a = args();
+  if (cmd === "preparar")
+    return preparar(
+      "inicial",
+      req(a, "proceso"),
+      req(a, "nits")
+        .split(",")
+        .map((x) => x.trim())
+    );
+  if (cmd === "responder")
+    return preparar("respuesta", req(a, "proceso"), [req(a, "nit")], req(a, "clave"));
+  if (cmd === "enviar")
+    return enviar(
+      req(a, "borrador"),
+      req(a, "aprobar"),
+      a["personal-revisado"] === true,
+      a["identidad-revisada"] === true
+    );
+  if (cmd === "baja") {
+    mkdirSync(DIR, { recursive: true });
+    appendFileSync(BAJAS, huellaCorreo(req(a, "correo")) + "\n");
+    return console.log("Baja registrada.");
+  }
+  if (cmd === "estado") {
+    for (const r of leerRegistro())
+      console.log(`${r.en}  ${r.estado.padEnd(9)} ${r.procesoId} ${r.nit} ${r.finalidad}`);
+    return;
+  }
+  console.error("Uso: preparar | responder | enviar | baja | estado (ver cabecera del script)");
+  process.exitCode = 1;
+}
+
+main().catch((e) => {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
+});

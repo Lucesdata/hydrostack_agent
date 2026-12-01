@@ -1,7 +1,7 @@
 # AquaLicita Agent
 
-Documentación del sistema agéntico. Estado: **AG-00 y AG-01 entregados; detenido en la puerta de
-aprobación antes de AG-02.** Ningún código de producción, migración, bandera ni envío.
+Documentación del sistema agéntico. Estado: **AG-00 y AG-01 entregados. Piloto de correo con código listo, sin envíos** (aprobado por el
+propietario el 2026-12-01; ver `correo-piloto.md`). Sin migraciones ni cambios en la web.
 
 | Archivo | Contenido |
 |---|---|
@@ -15,3 +15,4 @@ aprobación antes de AG-02.** Ningún código de producción, migración, bander
 | `poc/drafts.md` | Borradores de correo y WhatsApp, no enviados |
 | `poc/limitations.md` | Bloqueos y límites |
 | `poc/run-metrics.json` | Métricas de la ejecución |
+| `correo-piloto.md` | Piloto de correo: configuración pendiente, uso y bloqueos (`npm run agente:correo`) |

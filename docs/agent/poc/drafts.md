@@ -1,5 +1,9 @@
 # AG-01 · Borradores (NO ENVIADOS)
 
+> **Sustituido el 2026-12-01** por los borradores que genera `npm run agente:correo` (ver
+> `docs/agent/correo-piloto.md`): incluyen el aviso de gratuidad y entrenamiento y la oferta de
+> evaluar el pliego. Este archivo queda como registro de la PoC.
+
 **Estado:** borradores para revisión. **No se ha enviado nada** y no se puede enviar: no hay
 destinatario (la PoC no recogió correos ni teléfonos a propósito), no hay permiso por canal, no hay
 cuenta de WhatsApp Business ni revisión jurídica, y la evaluación es `INSUFFICIENT_INFORMATION`. Según

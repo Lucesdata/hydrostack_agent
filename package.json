@@ -26,6 +26,7 @@
     "contratos:base-cambios": "tsx scripts/ci-contratos-base.ts",
     "db:ingest": "tsx scripts/run-ingest.ts",
     "correo:exportar-marketing": "tsx scripts/correo-exportar-marketing.ts",
+    "agente:correo": "tsx scripts/agente-correo.ts",
     "db:audit-proveedores": "tsx scripts/audit-proveedores.ts",
     "analyze-pliego-gemini": "tsx scripts/analyze-pliego-gemini.ts",
     "analyze-pliego-hybrid": "tsx scripts/analyze-pliego-hybrid.ts",
