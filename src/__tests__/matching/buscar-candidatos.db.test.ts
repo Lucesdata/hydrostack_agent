@@ -28,13 +28,34 @@ beforeAll(async () => {
   await migrate(db as never, { migrationsFolder: path.resolve(__dirname, "../../../drizzle") });
   await db.insert(proceso).values([
     // Recibe ofertas: «Publicado» con recepción futura.
-    { secopProcesoId: "RECIBE", estadoApertura: "Abierto", estadoActual: "Publicado", fechaRecepcion: "2999-01-01", unspsc: "V1.83101500" },
+    {
+      secopProcesoId: "RECIBE",
+      estadoApertura: "Abierto",
+      estadoActual: "Publicado",
+      fechaRecepcion: "2999-01-01",
+      unspsc: "V1.83101500",
+    },
     // Lo que encontraba la consulta vieja: estado «Abierto» con la recepción vencida.
-    { secopProcesoId: "VENCIDO_ABIERTO", estadoApertura: "Abierto", estadoActual: "Abierto", fechaRecepcion: "2000-01-01" },
+    {
+      secopProcesoId: "VENCIDO_ABIERTO",
+      estadoApertura: "Abierto",
+      estadoActual: "Abierto",
+      fechaRecepcion: "2000-01-01",
+    },
     // Publicado pero ya no recibe.
-    { secopProcesoId: "VENCIDO_PUBLICADO", estadoApertura: "Abierto", estadoActual: "Publicado", fechaRecepcion: "2000-01-01" },
+    {
+      secopProcesoId: "VENCIDO_PUBLICADO",
+      estadoApertura: "Abierto",
+      estadoActual: "Publicado",
+      fechaRecepcion: "2000-01-01",
+    },
     // Sin fecha de recepción (régimen especial): no se puede afirmar que reciba.
-    { secopProcesoId: "SIN_FECHA", estadoApertura: "Abierto", estadoActual: "Abierto", fechaRecepcion: null },
+    {
+      secopProcesoId: "SIN_FECHA",
+      estadoApertura: "Abierto",
+      estadoActual: "Abierto",
+      fechaRecepcion: null,
+    },
   ]);
 }, 30000);
 
@@ -48,8 +69,11 @@ describe("buscarCandidatos", () => {
 
   it("con universo «todos» (el script --todos) no acota", async () => {
     const { items } = await buscarCandidatos({ universo: "todos" });
-    expect(items.map((p) => p.secopProcesoId).sort()).toEqual(
-      ["RECIBE", "SIN_FECHA", "VENCIDO_ABIERTO", "VENCIDO_PUBLICADO"]
-    );
+    expect(items.map((p) => p.secopProcesoId).sort()).toEqual([
+      "RECIBE",
+      "SIN_FECHA",
+      "VENCIDO_ABIERTO",
+      "VENCIDO_PUBLICADO",
+    ]);
   });
 });

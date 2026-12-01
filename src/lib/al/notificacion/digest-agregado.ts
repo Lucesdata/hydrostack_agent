@@ -147,8 +147,7 @@ function asunto(n: Novedades, matches: number): string {
   // «cambio», no «adenda»: `al_proceso_evento` registra cambios detectados en los
   // datos del SECOP (casi siempre el estado del procedimiento), y un cambio
   // detectado no se llama adenda oficial (regla de la ficha, 2026-10-06).
-  if (n.adendas.length)
-    partes.push(`${n.adendas.length} cambio${n.adendas.length > 1 ? "s" : ""}`);
+  if (n.adendas.length) partes.push(`${n.adendas.length} cambio${n.adendas.length > 1 ? "s" : ""}`);
   if (n.adjudicaciones.length)
     partes.push(`${n.adjudicaciones.length} adjudicada${n.adjudicaciones.length > 1 ? "s" : ""}`);
   if (n.aperturas.length)
