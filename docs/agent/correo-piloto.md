@@ -23,6 +23,11 @@ ofrecer la baja, que ya está en el texto).
 **Cupo:** Resend Free son 100 correos al día **sumando todo** lo de la cuenta (altas, alertas y,
 si se activa la recepción en Resend, también los recibidos). El piloto envía pocos y a mano.
 
+**Prueba de punta a punta (2026-12-01):** `--prueba` enviado desde la Mac del operador con
+`AGENTE_RESEND_KEY` → llegó a Recibidos (no spam) como «AquaLicita Agente
+<agente@novedades.aqualicita.com>»; la respuesta «me interesa» fue a `agente@aqualicita.com` y
+ImprovMX la entregó en la bandeja del propietario (unos minutos de retraso en el índice de Gmail).
+
 ## 2. De dónde salen los datos
 
 Todo de datos abiertos de SECOP II (datos.gov.co), siempre con columnas explícitas:
