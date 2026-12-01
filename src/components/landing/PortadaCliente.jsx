@@ -12,7 +12,7 @@ import HeroTerritorialV3 from "@/src/components/landing/hero-territorial/HeroTer
 import TuPerfil from "@/src/components/landing/tu-perfil/TuPerfil";
 import Link from "next/link";
 import styles from "./observatorio.module.css";
-import AguaViva from "./AguaViva";
+import PlantaViva from "./PlantaViva";
 
 // La portada se concentra en dos cosas (2026-09-26): el mapa de procesos (hero
 // territorial) y la Ficha Viva. Salieron las rutas de intención, el motor, el
@@ -119,7 +119,7 @@ export default function LandingPage({
                   Explorar adjudicados <span aria-hidden="true">→</span>
                 </span>
               </div>
-              <AguaViva />
+              <PlantaViva />
             </article>
             <Link href="/licitaciones/entidades" className={`${styles.card} ${styles.radar}`}>
               <div className={styles.topline}>
