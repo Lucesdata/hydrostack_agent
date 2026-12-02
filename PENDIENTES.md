@@ -1238,3 +1238,51 @@ Rama `ccr-ea66965f-gl40ez`, sin PR ni despliegue. Resumen de lo hecho en `CLAUDE
 - Documentación vieja corregida el 2026-11-10: `CLAUDE.md` §2 listaba `contrato_evento`;
   `docs/CONDUCTA.md` §5 sigue diciendo «110 archivos de prueba» (hay ~209).
 
+
+### 61. La fuente sirvió `UNSPECIFIED` en el UNSPSC de casi todos los procesos (2026-09 → 2026-11-27)
+
+**Diagnóstico del 2026-12-01. La causa es de la fuente, no de nuestro mapeo.**
+`mapProcesoRow` lee el campo correcto (`codigo_principal_de_categoria`) y ningún código
+nuestro escribe `UNSPECIFIED`: es el centinela de SECOP cuando no hay código.
+
+**Evidencia** (base viva y Socrata `p6dx-8zbt`, solo lectura):
+- Por **fecha de ingesta**, no de publicación, el corte es limpio en los dos extremos: la
+  corrida del 2026-09-12 trajo el 98 % con código (y los publicados solo 1–2 días antes, del
+  1 al 10 de septiembre, con ~5 % sin código, como siempre); de la corrida del 2026-09-20 a la
+  del 2026-11-27, ~100 % `UNSPECIFIED`; desde la del 2026-11-28, ~97 % con código. Ningún
+  commit nuestro cae en esas fechas (el `$select` entró el 2026-09-12 y esa corrida salió bien).
+- Hoy la fuente ya tiene el código de esos mismos procesos (p. ej. `CO1.REQ.11345595`
+  → `V1.81131501`, `CO1.REQ.11231745` → `V1.72121400`) y en todo el conjunto solo ~1 % de lo
+  publicado en octubre-noviembre sigue `UNSPECIFIED`. Todas las filas muestran `:created_at`
+  = 2026-11-29: el publicador recargó el conjunto entero.
+- La corrección **no movió `fecha_de_ultima_publicaci`**, que es nuestro watermark: por eso
+  la ingesta incremental nunca volvió a leerlos y la base sigue con el valor viejo.
+- Los payloads de `raw_record` están vaciados (buffer), así que no se puede leer el valor
+  crudo de la época; la prueba es el corte por fecha de ingesta.
+
+**Consecuencias en la base hoy:**
+1. **~5.600 procesos** publicados de septiembre a noviembre con `proceso.unspsc =
+   'UNSPECIFIED'` (1.150, 2.572 y 1.921 por mes, medido el 2026-12-01): el motor de filtros (`src/lib/al/matching/`) no los ve por UNSPSC y el
+   veredicto delega en `sectorAgua` (`verdict.ts`). `tipo_proyecto` no se afecta (es textual).
+2. **238 procesos perdidos**: los que son de agua solo por código (`V1.83101%`, sin palabra
+   clave) no pasaron la red de ingesta en esa ventana (medido en Socrata hoy). Ejemplos:
+   `CO1.REQ.11240182` («MUESTRAS DE AGUA»).
+3. **~2.464 procesos de más**: el segmento 80 (personal y servicios profesionales, ≈0 %
+   relevante según ADR-0001) no se pudo excluir porque su código llegaba vacío, así que entró
+   todo el que tuviera una palabra clave. Por eso octubre y noviembre muestran 2.579 y 2.247
+   procesos en la base contra 1.767 y 1.511 que da hoy la misma red sobre la fuente. Inflan
+   vitrina, mapa, conteos y coincidencias.
+
+**Reparación propuesta (sin correr; necesita la confirmación del usuario):**
+- `npm run db:ingest -- --source procesos --margin-days 85`: el keyset arranca ~85 días antes
+  del watermark (≈2026-09-07) con la maquinaria de siempre. Son ~4.590 filas de la red con
+  `fecha_de_ultima_publicaci` posterior; las que cambiaron de hash se re-aterrizan y el
+  transform corrige `unspsc`, y entran los 238 perdidos. El watermark no retrocede
+  (`maxWatermark`). Correrlo con la base sin carga: el 2026-12-01 una búsqueda por índice
+  sobre 238 ids no respondió en 110 s.
+- **No arregla el punto 3**: la ingesta solo inserta o actualiza, no borra. Quitar los ~2.464
+  del segmento 80 es un borrado sobre la base viva (y tienen hijos en `al_*`): decisión aparte.
+
+**Deuda estructural:** la ingesta incremental no ve correcciones de la fuente que no muevan
+`fecha_de_ultima_publicaci`. Una re-lectura periódica (p. ej. semanal con `--margin-days 30`)
+la cubriría; sin medir ni decidir.
