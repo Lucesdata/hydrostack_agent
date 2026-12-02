@@ -1,10 +1,9 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { FAMILIAS } from "@/src/lib/classify/tipo-color";
-import { departamentoCorto, familiaDe, presupuestoCorto } from "@/src/lib/landing/proceso-portada";
-import { frase } from "@/src/components/landing/texto";
+import { familiaDe } from "@/src/lib/landing/proceso-portada";
 import {
   criterioDe,
   FAMILIAS_DESTACADAS,
@@ -12,7 +11,6 @@ import {
   PESTANA,
 } from "@/src/lib/landing/destacados-portada";
 import { textoConteo } from "@/src/lib/landing/conteos-familia";
-import { categoriaDe } from "./Minifichas";
 import {
   procesoDesdeObjetivo,
   regionDesdeObjetivo,
@@ -22,13 +20,13 @@ import {
 } from "./sincronia";
 import { useRegion } from "./region";
 import PanelRegion from "./PanelRegion";
-import { indiceRelativo, usePrefiereMenosMovimiento, useRecorrido } from "./recorrido";
+import { indiceRelativo } from "./recorrido";
 import { familiasPorDepartamento } from "@/src/lib/landing/grupos-portada";
 import styles from "./hero-territorial.module.css";
 import v3 from "./hero-v3.module.css";
 import FamiliaCards from "./FamiliaCards";
 import FeaturedLiveProcess from "./FeaturedLiveProcess";
-import { useBaliza, useInclinacion } from "./escena";
+import { useBaliza } from "./escena";
 
 /**
  * El hero de la portada: «Explora el mapa. Entiende cada proceso.» con los
@@ -102,38 +100,7 @@ export default function HeroTerritorialV3({
   // Un solo grupo: el mapa del servidor dibujó los tres destacados.
   useGrupoEnMapa(mapaRef, 0, familiasDpto);
 
-  // El recorrido: pausado por el botón, mientras se interactúa con el hero o
-  // si el sistema pide menos movimiento. Solo pasa por pestañas con proceso.
-  const [pausado, setPausado] = useState(false);
-  const [interactuando, setInteractuando] = useState(false);
-  const menosMovimiento = usePrefiereMenosMovimiento();
-  // La escena: el país se inclina hacia el puntero (escena.js).
-  const escenaRef = useRef(null);
-  const cajaRef = useRef(null);
-  useInclinacion(escenaRef, cajaRef, !menosMovimiento);
-  const ids = useMemo(() => conProceso.map((d) => d.familia), [conProceso]);
-  const hayRecorrido = !menosMovimiento && ids.length > 1;
-  const onRecorrido = useCallback((f) => setEleccion(f), []);
-  // Con una región abierta el recorrido se detiene: cambiaría la familia bajo
-  // el panel que se está leyendo.
-  useRecorrido(
-    ids,
-    onRecorrido,
-    hayRecorrido && !pausado && !interactuando && !regionAbierta,
-    activa?.familia
-  );
   const [aviso, setAviso] = useState("");
-  // Se detiene solo sobre lo que se lee —el mapa y la ficha—, no en todo el
-  // hero: en escritorio ocupa casi la pantalla y no se vería nunca.
-  const pausaAlInteractuar = {
-    onPointerEnter: () => setInteractuando(true),
-    onPointerLeave: () => setInteractuando(false),
-    onFocus: () => setInteractuando(true),
-    onBlur: (e) => {
-      if (!e.currentTarget.contains(e.relatedTarget)) setInteractuando(false);
-    },
-  };
-  const pausar = () => setPausado((p) => !p);
   // Elegir a mano se anuncia (el recorrido no), con la pestaña y el objeto.
   const elegir = (familia) => {
     const d = lista.find((x) => x.familia === familia);
@@ -221,11 +188,11 @@ export default function HeroTerritorialV3({
         <div className={v3.grid}>
           {mensaje}
 
-          <div className={`${styles.mapPanel} ${v3.mapaZona}`} {...pausaAlInteractuar}>
+          <div className={`${styles.mapPanel} ${v3.mapaZona}`}>
             {/* Las familias van antes que el mapa en el DOM: el teclado llega a las
                 pestañas sin cruzar los 33 departamentos; la rejilla las coloca a la
                 derecha (o sobre el mapa en pantallas estrechas). */}
-            <div className={v3.familias} {...pausaAlInteractuar}>
+            <div className={v3.familias}>
               {destacados == null ? (
                 <p className={styles.notaProcesos} role="status">
                   No pudimos cargar los procesos. Inténtalo de nuevo.
@@ -237,20 +204,13 @@ export default function HeroTerritorialV3({
                   conteos={conteos}
                   onElegir={elegir}
                   onTeclear={alTeclear}
-                  recorrido={hayRecorrido && !pausado && !interactuando && !regionAbierta}
                 />
               )}
             </div>
             <div className={v3.mapaCol}>
-              {/* La plataforma sobre la que flota el país: decorativa. */}
-              <div className={v3.plataforma} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div ref={escenaRef} className={v3.escena}>
+              <div className={v3.escena}>
                 <div className={v3.flota}>
-                  <div ref={cajaRef} className={v3.mapaCaja}>
+                  <div className={v3.mapaCaja}>
                     <div
                       ref={mapaRef}
                       className={styles.map}
@@ -278,41 +238,10 @@ export default function HeroTerritorialV3({
                   </div>
                 </div>
               </div>
-              {/* Qué capa pinta el mapa y cómo se abre un departamento: el gesto
-                  no se descubría solo. La capa ya la dicen las pestañas. */}
-              {/* Bajo el mapa: qué capa pinta, el control del recorrido (que es
-                  quien cambia de capa) y cómo se abre un departamento, un gesto
-                  que no se descubría solo. La capa ya la dicen las pestañas. */}
-              {capa || hayRecorrido ? (
-                <div className={v3.capaHud}>
-                  {capa ? (
-                    <span className={v3.capaNombre} data-familia={capa} aria-hidden="true">
-                      <i />
-                      Capa · <strong key={capa}>{PESTANA[capa]}</strong>
-                    </span>
-                  ) : null}
-                  {hayRecorrido ? (
-                    <button
-                      type="button"
-                      className={v3.pausa}
-                      onClick={pausar}
-                      data-pausado={pausado ? "" : undefined}
-                    >
-                      <span aria-hidden="true" />
-                      {pausado ? "Reanudar recorrido" : "Pausar recorrido"}
-                    </button>
-                  ) : null}
-                  {capa ? (
-                    <p className={v3.capaPista}>Pulsa un departamento para ver sus procesos</p>
-                  ) : null}
-                </div>
-              ) : null}
-              {procesoActivo ? (
-                <p className={styles.previa} aria-hidden="true">
-                  <strong>{departamentoCorto(procesoActivo.departamento)}</strong> ·{" "}
-                  {presupuestoCorto(procesoActivo.presupuesto)} ·{" "}
-                  {categoriaDe(procesoActivo.tipoProyecto)}
-                </p>
+              {/* Una sola línea: cómo se abre un departamento, un gesto que no se
+                  descubría solo. La capa ya la dicen las pestañas. */}
+              {capa ? (
+                <p className={v3.capaPista}>Pulsa un departamento para ver sus procesos</p>
               ) : null}
               {!mapa ? (
                 <p className={styles.noData}>El mapa no está disponible en este momento.</p>
@@ -337,7 +266,7 @@ export default function HeroTerritorialV3({
           </div>
         </div>
 
-        <div className={v3.franja} {...pausaAlInteractuar}>
+        <div className={v3.franja}>
           <div
             id="aq-panel-destacado"
             role="tabpanel"

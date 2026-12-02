@@ -127,8 +127,8 @@ describe("HeroTerritorial", () => {
     expect(sinPotable).toContain(`href="${cinco[1].href}`);
   });
 
-  it("la línea del mapa en móvil dice el proceso activo, nunca un texto de espera", () => {
-    expect(html).toContain("<strong>Valle del Cauca</strong> · $2.450 M · Agua potable");
+  it("sin la línea de vista previa del mapa (2026-12-01): la ficha lo dice todo", () => {
+    expect(html).not.toContain("<strong>Valle del Cauca</strong> · $2.450 M");
     expect(html).not.toContain("Desliza las tarjetas");
   });
 
@@ -182,10 +182,15 @@ describe("HeroTerritorial", () => {
     expect(html).not.toMatch(/\b1 – 10\b|procesos abiertos por departamento/i);
   });
 
-  it("con un solo destacado no hay recorrido; con dos o más, se puede pausar", () => {
-    expect(html).toContain("Pausar recorrido");
-    const uno = renderToStaticMarkup(<HeroTerritorial destacados={conUno(cinco[0])} />);
-    expect(uno).not.toContain("Pausar recorrido");
+  it("sin recorrido automático: nada cambia solo (2026-12-01)", () => {
+    expect(html).not.toContain("Pausar recorrido");
+    expect(html).not.toContain("Reanudar recorrido");
+    const fuente = readFileSync(
+      "src/components/landing/hero-territorial/HeroTerritorialV3.jsx",
+      "utf8"
+    );
+    expect(fuente).not.toContain("useRecorrido");
+    expect(fuente).not.toContain("useInclinacion");
   });
 
   it("error de carga: aviso, sin pestañas ni tarjetas", () => {

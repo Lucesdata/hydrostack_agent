@@ -70,3 +70,9 @@ Mismo contrato de datos, mismas pestañas, mismo SVG de servidor; cambia cómo s
 - **Movimiento reducido** (emulado): 0 animaciones activas, todo visible y sin botón de pausa (el recorrido se desactiva).
 - **Contraste**: `contraste-hero-v3.test.ts` mide tarjetas de familia, Ficha Viva, texto sobre la luz del fondo y la barra. Encontró un fallo real (texto secundario de la tarjeta de agua potable elegida, 4,37:1) y se corrigió subiéndolo a `#c3d3e0`.
 - **No medido**: rendimiento en un teléfono real y datos vivos (las cifras de la captura son de la muestra local).
+
+## 2026-12-01 — Propuesta A «corporativo sereno» sobre la carta hidrográfica
+Se quitó todo lo que se movía solo (fondo animado, recorrido automático, flotado,
+inclinación, armado, pulso, brillo, cuenta de cifras), la plataforma con anillos,
+el rótulo de capa, la vista previa móvil y las fotos del Marketplace. Queda un
+fondo plano, el mapa fijo, las pestañas, la Ficha Viva y el Marketplace en texto.

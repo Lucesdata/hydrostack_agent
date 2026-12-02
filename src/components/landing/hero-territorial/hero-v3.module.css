@@ -65,148 +65,6 @@
     radial-gradient(120% 90% at 72% 38%, #0b3152 0%, rgba(8, 37, 62, 0.6) 34%, transparent 66%),
     linear-gradient(180deg, #05203a 0%, #031625 62%);
 }
-/* 1 · Luz: tres manchas que derivan. Sin `filter: blur` (caro): el degradado
-   radial ya es difuso. */
-.fondoLuz i {
-  position: absolute;
-  border-radius: 50%;
-  will-change: transform;
-}
-.fondoLuz i:nth-child(1) {
-  top: -18%;
-  right: 4%;
-  width: 62vw;
-  height: 62vw;
-  max-width: 980px;
-  max-height: 980px;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--aq-fam-activa) 20%, transparent) 0%,
-    transparent 62%
-  );
-  animation: aqDeriva1 26s ease-in-out infinite alternate;
-}
-.fondoLuz i:nth-child(2) {
-  bottom: -30%;
-  left: -12%;
-  width: 56vw;
-  height: 56vw;
-  max-width: 880px;
-  max-height: 880px;
-  background: radial-gradient(circle, rgba(0, 118, 196, 0.22) 0%, transparent 64%);
-  animation: aqDeriva2 34s ease-in-out infinite alternate;
-}
-.fondoLuz i:nth-child(3) {
-  top: 30%;
-  left: 34%;
-  width: 34vw;
-  height: 34vw;
-  max-width: 520px;
-  max-height: 520px;
-  background: radial-gradient(circle, rgba(0, 217, 244, 0.1) 0%, transparent 66%);
-  animation: aqDeriva3 22s ease-in-out infinite alternate;
-}
-@keyframes aqDeriva1 {
-  to {
-    transform: translate3d(-7%, 6%, 0) scale(1.1);
-  }
-}
-@keyframes aqDeriva2 {
-  to {
-    transform: translate3d(9%, -7%, 0) scale(1.08);
-  }
-}
-@keyframes aqDeriva3 {
-  to {
-    transform: translate3d(12%, 10%, 0) scale(0.9);
-  }
-}
-/* 2 · Relieve: curvas de nivel. Más grande que el hero para poder desplazarse
-   sin enseñar el borde; la máscara las apaga bajo el texto y hacia abajo. */
-.fondoCurvas {
-  position: absolute;
-  inset: -8%;
-  background: url("/portada/hero/curvas-nivel.svg") center / cover no-repeat;
-  opacity: 0.2;
-  -webkit-mask-image: radial-gradient(
-    95% 85% at 70% 40%,
-    #000 20%,
-    rgba(0, 0, 0, 0.35) 62%,
-    transparent 92%
-  );
-  mask-image: radial-gradient(
-    95% 85% at 70% 40%,
-    #000 20%,
-    rgba(0, 0, 0, 0.35) 62%,
-    transparent 92%
-  );
-  will-change: transform;
-  animation: aqRelieve 70s ease-in-out infinite alternate;
-}
-@keyframes aqRelieve {
-  from {
-    transform: translate3d(-2.5%, -1.5%, 0) scale(1.02);
-  }
-  to {
-    transform: translate3d(2.5%, 2%, 0) scale(1.08);
-  }
-}
-/* 3 · Trama: retícula de puntos, fija, solo alrededor del mapa. */
-.fondoTrama {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(160, 215, 255, 0.34) 1px, transparent 1.4px);
-  background-size: 26px 26px;
-  opacity: 0.32;
-  -webkit-mask-image: radial-gradient(60% 70% at 72% 44%, #000 0%, transparent 78%);
-  mask-image: radial-gradient(60% 70% at 72% 44%, #000 0%, transparent 78%);
-}
-/* 4 · Cauces: la línea, tenue, y un pulso de luz que la recorre. */
-.fondoCauces {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.cauce {
-  stroke: rgba(120, 200, 255, 0.11);
-  stroke-width: 1.4;
-}
-.caucePulso {
-  stroke: var(--aq-cyan);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-opacity: 0.75;
-  stroke-dasharray: 0.07 0.93;
-  stroke-dashoffset: 1.07;
-  animation: aqCauce 11s linear infinite;
-}
-.fondoCauces g:nth-child(2) .caucePulso {
-  animation-duration: 14s;
-  animation-delay: -5s;
-}
-.fondoCauces g:nth-child(3) .caucePulso {
-  animation-duration: 9s;
-  animation-delay: -2s;
-}
-.fondoCauces g:nth-child(4) .caucePulso {
-  animation-duration: 16s;
-  animation-delay: -9s;
-}
-@keyframes aqCauce {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-/* Velo: oscurece la columna del texto y funde el borde inferior con la página. */
-.fondoVelo {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(3, 22, 37, 0.72) 0%, rgba(3, 22, 37, 0.3) 38%, transparent 62%),
-    linear-gradient(180deg, transparent 0%, transparent 78%, #031625 100%);
-}
-
 /* ── Composición superior ─────────────────────────────────────────────────── */
 .grid {
   display: grid;
@@ -307,16 +165,6 @@
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: aqBrillo 8s 1.2s ease-in-out infinite;
-  }
-}
-@keyframes aqBrillo {
-  0% {
-    background-position: 100% 50%;
-  }
-  55%,
-  100% {
-    background-position: 0% 50%;
   }
 }
 @media (forced-colors: active) {
@@ -463,50 +311,6 @@
   position: relative;
   min-width: 0;
 }
-/* La plataforma: un disco visto en perspectiva (un círculo aplastado) con un
-   aro fijo y otro punteado que gira. Toma el color de la familia a la vista.
-   Fuera del flujo: no mueve ni deforma nada. */
-.plataforma {
-  position: absolute;
-  left: 50%;
-  top: 74%;
-  z-index: 0;
-  width: min(118%, 700px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%) scaleY(0.3);
-  pointer-events: none;
-}
-.plataforma i {
-  position: absolute;
-  border-radius: 50%;
-}
-.plataforma i:nth-child(1) {
-  inset: 0;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--aq-fam-activa) 30%, transparent) 0%,
-    color-mix(in srgb, var(--aq-fam-activa) 10%, transparent) 36%,
-    transparent 66%
-  );
-}
-.plataforma i:nth-child(2) {
-  inset: 17%;
-  border: 2px solid color-mix(in srgb, var(--aq-fam-activa) 42%, transparent);
-  box-shadow:
-    inset 0 0 60px color-mix(in srgb, var(--aq-fam-activa) 22%, transparent),
-    0 0 30px color-mix(in srgb, var(--aq-fam-activa) 18%, transparent);
-}
-.plataforma i:nth-child(3) {
-  inset: 7%;
-  border: 4px dashed color-mix(in srgb, var(--aq-fam-activa) 30%, transparent);
-  will-change: transform;
-  animation: aqGira 90s linear infinite;
-}
-@keyframes aqGira {
-  to {
-    transform: rotate(1turn);
-  }
-}
 .escena {
   position: relative;
   z-index: 1;
@@ -521,31 +325,9 @@
   height: 12%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(0, 8, 16, 0.6), transparent);
-  will-change: transform;
-  animation: aqSombra 7s ease-in-out infinite alternate;
 }
 .flota {
   position: relative;
-  will-change: transform;
-  animation: aqFlota 7s ease-in-out infinite alternate;
-}
-@keyframes aqFlota {
-  from {
-    transform: translate3d(0, 7px, 0);
-  }
-  to {
-    transform: translate3d(0, -9px, 0);
-  }
-}
-@keyframes aqSombra {
-  from {
-    transform: scale(1.04);
-    opacity: 1;
-  }
-  to {
-    transform: scale(0.86);
-    opacity: 0.7;
-  }
 }
 /* La caja tiene exactamente la proporción del viewBox del mapa (436 × 520), así
    que un porcentaje dentro de ella cae en el mismo punto del país a cualquier
@@ -603,19 +385,6 @@
     stroke 0.15s,
     stroke-width 0.15s,
     transform 0.35s var(--aq-suave);
-  /* Al cargar, el país llega desarmado y se arma del centro hacia fuera. */
-  animation: aqArmar 1.05s cubic-bezier(0.16, 0.84, 0.3, 1.06) both;
-  animation-delay: calc(140ms + var(--i, 0) * 28ms);
-}
-@keyframes aqArmar {
-  from {
-    opacity: 0;
-    transform: translate(calc(var(--ex, 0px) * 0.6), calc(var(--ey, 0px) * 0.6 - 30px)) scale(0.84)
-      rotate(-6deg);
-  }
-  35% {
-    opacity: 1;
-  }
 }
 .mapaCaja :global(.clr-mapa .clr-mapa__dpto.is-resaltado) {
   stroke: #ffffff;
@@ -676,70 +445,13 @@
   height: 44px;
   border: 1.5px solid var(--fam, var(--aq-cyan));
   border-radius: 50%;
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: aqOnda 2.8s ease-out infinite;
+  opacity: 0.9;
 }
 .baliza::after {
-  animation-delay: 1.4s;
-}
-@keyframes aqOnda {
-  from {
-    transform: scale(0.2);
-    opacity: 0.95;
-  }
-  to {
-    transform: scale(1);
-    opacity: 0;
-  }
-}
-/* En la esquina libre del mapa (el Pacífico): la capa a la vista, el control
-   del recorrido y cómo abrir un departamento. */
-.capaHud {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  max-width: 190px;
-  /* Encima del mapa solo se pulsa el botón: el resto deja pasar el puntero. */
-  pointer-events: none;
-  color: var(--aq-muted);
-  font:
-    500 12px/1.4 var(--font-inter),
-    sans-serif;
-  animation: aqSube 0.6s 1.4s var(--aq-suave) both;
+  display: none;
 }
 .capaPista {
   margin: 0;
-}
-.capaNombre {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 3px 11px 3px 9px;
-  border: 1px solid color-mix(in srgb, var(--fam) 45%, transparent);
-  border-radius: 999px;
-  background: rgba(3, 22, 37, 0.6);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 10.5px;
-}
-.capaNombre i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--fam);
-  box-shadow: 0 0 8px var(--fam);
-}
-.capaNombre strong {
-  display: inline-block;
-  color: var(--aq-text);
-  font-weight: 700;
-  animation: aqRueda 0.45s var(--aq-suave) both;
 }
 @keyframes aqRueda {
   from {
@@ -938,24 +650,6 @@
     500 11.5px/1.3 var(--font-inter),
     sans-serif;
 }
-/* El turno del recorrido: una línea que se llena en lo que dura (7 s,
-   INTERVALO_RECORRIDO). Nace con cada turno; al pausar, desaparece. */
-.tarjetaTurno {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--fam);
-  transform-origin: left;
-  animation: aqTurno 7s linear both;
-}
-@keyframes aqTurno {
-  from {
-    transform: scaleX(0);
-  }
-}
-
 /* ── Franja inferior: Ficha Viva · Marketplace ──────────────────────── */
 .franja {
   display: grid;
@@ -1286,52 +980,11 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.enlace:focus-visible,
-.pausa:focus-visible {
-  outline: 2px solid var(--aq-cyan);
-  outline-offset: 3px;
-}
-.pausa {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 28px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #c3d3e0;
-  font:
-    600 12px var(--font-inter),
-    sans-serif;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.pausa:hover {
-  color: var(--aq-text);
-}
-/* El icono: dos barras (pausar) o un triángulo (reanudar). */
-.pausa > span {
-  width: 8px;
-  height: 9px;
-  border-inline: 2.5px solid currentColor;
-}
-.pausa[data-pausado] > span {
-  width: 0;
-  height: 0;
-  border: 5px solid transparent;
-  border-left: 8px solid currentColor;
-  border-right: 0;
-}
-
-/* Marketplace: texto a la izquierda y las tres ilustraciones de las familias. */
+/* Marketplace: solo texto y botón (2026-12-01, propuesta A: sin ilustraciones). */
 .marketplace {
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: clamp(8px, 1.4vw, 20px);
+  display: flex;
   align-items: center;
-  padding: clamp(14px, 1.4vw, 20px) 0 clamp(14px, 1.4vw, 20px) clamp(16px, 1.8vw, 26px);
+  padding: clamp(16px, 1.6vw, 24px) clamp(16px, 1.8vw, 26px);
   overflow: hidden;
 }
 .marketplaceTexto {
@@ -1358,60 +1011,6 @@
   margin-bottom: 8px;
   font-size: 11px;
 }
-.fotos {
-  position: relative;
-  align-self: stretch;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  padding-bottom: 22px;
-}
-.fotos ul {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.fotos li {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--aq-line);
-  border-radius: 12px;
-}
-.fotos img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-}
-.fotos li span {
-  position: absolute;
-  inset: auto 0 0 0;
-  padding: 18px 8px 6px;
-  background: linear-gradient(180deg, transparent, rgba(3, 22, 37, 0.92));
-  color: #eef5fb;
-  font:
-    600 12px/1.2 var(--font-inter),
-    sans-serif;
-}
-.demo {
-  position: absolute;
-  right: 14px;
-  bottom: 0;
-  padding: 4px 10px;
-  border: 1px solid var(--aq-line);
-  border-radius: 999px;
-  background: rgba(3, 22, 37, 0.85);
-  color: var(--aq-muted);
-  font:
-    500 11.5px/1.2 var(--font-inter),
-    sans-serif;
-}
-
 /* ── Adaptación ───────────────────────────────────────────────────────────── */
 /* Escritorio estrecho: los botones pueden pasar a dos filas. */
 @media (min-width: 900px) and (max-width: 1359px) {
@@ -1447,16 +1046,6 @@
   .tarjeta {
     flex: 1 1 0;
   }
-  .capaHud {
-    position: relative;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 4px 14px;
-    max-width: none;
-    margin-top: 8px;
-  }
   .tarjeta:hover,
   .tarjeta[aria-selected="true"] {
     transform: translateY(-4px);
@@ -1476,26 +1065,6 @@
   }
   .grid {
     align-items: start;
-  }
-  /* En pantallas estrechas el fondo se queda con la luz, el relieve y la
-     trama: los cauces animados no compensan en un teléfono. */
-  .fondoCauces {
-    display: none;
-  }
-  .fondoCurvas {
-    opacity: 0.16;
-    -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%);
-    mask-image: linear-gradient(180deg, #000, transparent 85%);
-  }
-  .fondoTrama {
-    -webkit-mask-image: linear-gradient(180deg, transparent 20%, #000 45%, transparent 75%);
-    mask-image: linear-gradient(180deg, transparent 20%, #000 45%, transparent 75%);
-  }
-  .fondoVelo {
-    background: linear-gradient(180deg, rgba(3, 22, 37, 0.4) 0%, transparent 40%, #031625 100%);
-  }
-  .fotos img {
-    aspect-ratio: 4 / 3;
   }
 }
 @media (max-width: 599px) {

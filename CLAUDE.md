@@ -407,6 +407,24 @@ Rules:
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 
 
+**Hero «corporativo sereno» (2026-12-01, rama `ccr-b5ec5333-bebzvg`, sobre la «carta
+hidrográfica»).** El usuario pidió un hero menos cargado y más empresarial; se
+eligió la propuesta A y se rehízo sobre el hero actual de `main` (la primera
+versión, de 2026-11-11, quedó obsoleta tras #183–#189). Se conservan: contrato de
+datos, pestañas de familia, mapa de servidor con su despiece estático y su
+inclinación fija, baliza del proceso activo, panel de región, Ficha Viva y el
+Marketplace como CTA principal. **Salieron:** el fondo animado (luz, curvas de
+nivel, retícula y cauces: ahora `HeroBackground` es un degradado plano), el
+recorrido automático con «Pausar recorrido», la barra de turno, la inclinación
+hacia el puntero y el flotado del mapa, el armado al cargar, el pulso de la
+baliza (queda un anillo fijo), el brillo del titular, la cuenta de cifras de las
+tarjetas, la plataforma con anillos, el rótulo «Capa · …» y la línea de vista
+previa móvil (queda una sola pista: «Pulsa un departamento…»), y las tres
+ilustraciones del Marketplace (queda texto y botón). Nada cambia solo: solo
+responde al usuario. `useRecorrido` y `useInclinacion` quedan como hooks sin uso
+en el hero. No volver a añadir animaciones ambientales ni imágenes decorativas al
+primer pantallazo sin una razón medida.
+
 **Portada en tres secciones (2026-10-22, rama `ccr-458ae577-hfois8`).** Decisión
 del usuario: la portada son tres y no se apilan más sin una razón medida —
 (1) hero «Explora el mapa», (2) Ficha Viva, (3) `TuPerfil`

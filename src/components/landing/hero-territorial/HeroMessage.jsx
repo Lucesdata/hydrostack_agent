@@ -5,8 +5,7 @@ export default function HeroMessage() {
   return (
     <div className={styles.mensaje}>
       <p className={styles.eyebrow}>
-        Contratación pública <span aria-hidden="true">·</span> Agua y saneamiento{" "}
-        <span aria-hidden="true">·</span> Colombia
+        Agua y saneamiento <span aria-hidden="true">·</span> Colombia
       </p>
       <h1 id="aq-hero-title">
         <span>Oportunidades reales</span>{" "}
