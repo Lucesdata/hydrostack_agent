@@ -169,3 +169,45 @@ export function puedeEnviar(c: CondicionesEnvio): ResultadoPolitica {
     return { ok: false, motivo: "cierra en menos de 48 h" };
   return { ok: true };
 }
+
+/** Fila mínima del registro de envíos que necesita la regla del recordatorio. */
+export interface EnvioRegistrado {
+  procesoId: string;
+  nit: string;
+  finalidad: string;
+  estado: string;
+  en: string;
+  prueba?: boolean;
+}
+
+/** Días mínimos entre el primer correo y el recordatorio. */
+export const DIAS_ANTES_DE_RECORDAR = 3;
+
+/**
+ * Un recordatorio, y solo uno, por empresa y proceso, a quien ya recibió el
+ * primer correo real hace al menos {@link DIAS_ANTES_DE_RECORDAR} días. Que la
+ * empresa no haya respondido lo comprueba el operador en el buzón.
+ */
+export function puedeRecordar(
+  registro: EnvioRegistrado[],
+  procesoId: string,
+  nit: string,
+  ahora: Date
+): ResultadoPolitica {
+  const reales = registro.filter(
+    (r) => r.procesoId === procesoId && r.nit === nit && r.estado === "enviado" && !r.prueba
+  );
+  const inicial = reales
+    .filter((r) => r.finalidad === "inicial")
+    .sort((a, b) => a.en.localeCompare(b.en))[0];
+  if (!inicial) return { ok: false, motivo: "no consta el primer correo real a esta empresa" };
+  if (reales.some((r) => r.finalidad === "recordatorio"))
+    return { ok: false, motivo: "ya se le envió el recordatorio de este proceso" };
+  const dias = (ahora.getTime() - new Date(inicial.en).getTime()) / 86400000;
+  if (dias < DIAS_ANTES_DE_RECORDAR)
+    return {
+      ok: false,
+      motivo: `el primer correo salió hace ${dias.toFixed(1)} días; esperar ${DIAS_ANTES_DE_RECORDAR}`,
+    };
+  return { ok: true };
+}

@@ -199,3 +199,20 @@ export function construirRespuestaInteres(
   ].join("\n\n");
   return { asunto, texto, html: aHtml(texto) };
 }
+
+/** Recordatorio único a una empresa que no respondió al primer correo. */
+export function construirRecordatorio(p: ProcesoCorreo, e: EmpresaCorreo): MensajeCorreo {
+  const cierre = formatoCierre(p.cierreFuente);
+  const asunto = `Recordatorio: ${p.referencia}, ${p.tipoContrato.toLowerCase()} en ${p.municipio} (${p.departamento})${cierre ? ` — cierra el ${cierre.split(",")[0]}` : ""}`;
+  const presupuesto = formatoCop(p.presupuestoCop);
+  const texto = [
+    `Buen día, equipo de ${e.razonSocial}:`,
+    `Hace unos días le escribimos sobre el proceso ${p.referencia} (${nombrePropio(p.entidad)}, ${p.departamento}): ${recortar(sinAlcancesDeInterventoria(fraseLegible(p.objeto)), 200)}${presupuesto ? `, con presupuesto oficial de ${presupuesto}` : ""}. ${lineaCierre(p)}`,
+    `Si le interesa, responda a este correo y el agente revisa el pliego por usted: qué requisitos cumple, qué le falta y qué empresas suelen ganar procesos parecidos.`,
+    `Ficha del proceso en AquaLicita: ${p.urlFicha}`,
+    AVISO_GRATUITO,
+    `Este es el único recordatorio que le enviaremos sobre este proceso.`,
+    PIE,
+  ].join("\n\n");
+  return { asunto, texto, html: aHtml(texto) };
+}

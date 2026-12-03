@@ -57,6 +57,10 @@ AQ_AGENT_EMAIL_ENABLED=1 npm run agente:correo -- enviar --borrador <archivo.jso
 # Prueba: el mismo mensaje, pero a tu correo y con «[PRUEBA]» en el asunto
 npm run agente:correo -- preparar --proceso CO1.REQ.11443426 --nits 800190821 --prueba tu@correo.com
 
+# Recordatorio único a quien no respondió (≥ 3 días después del primer correo real)
+npm run agente:correo -- recordar --proceso CO1.REQ.11443426 --nits 800176931,800190821
+AQ_AGENT_EMAIL_ENABLED=1 npm run agente:correo -- enviar --borrador <archivo.json> --aprobar <hash>
+
 # Si alguien responde BAJA
 npm run agente:correo -- baja --correo <dirección>
 
@@ -91,6 +95,9 @@ envíos desde la Mac y desde la nube para el mismo proceso sin copiar antes `env
   `--personal-revisado`.
 - La razón social del registro no coincide con la de los contratos citados (posible cambio de nombre):
   exige `--identidad-revisada`.
+- Recordatorio: no consta el primer correo real a esa empresa, pasaron menos de 3 días, o ya se le
+  envió el recordatorio de ese proceso (uno solo). Que la empresa no haya respondido lo comprueba
+  el operador en el buzón antes de prepararlo.
 
 ## 5. Estado de las diez candidatas (2026-12-01)
 

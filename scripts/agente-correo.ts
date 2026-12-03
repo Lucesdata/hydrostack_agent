@@ -4,6 +4,7 @@
  *   npm run agente:correo -- preparar  --proceso CO1.REQ.11443426 --nits 800176931,800190821
  *   npm run agente:correo -- responder --proceso CO1.REQ.11443426 --nit 800190821 --clave PTAP
  *   npm run agente:correo -- enviar    --borrador <archivo> --aprobar <hash> [--personal-revisado] [--identidad-revisada]
+ *   npm run agente:correo -- recordar  --proceso CO1.REQ.11443426 --nits 800176931,800190821
  *   npm run agente:correo -- baja      --correo comercial@empresa.com
  *
  * Prueba: `preparar` o `responder` con `--prueba tu@correo.com` arma el mismo mensaje
@@ -32,6 +33,7 @@ import {
 } from "@/src/lib/agent/email/secop-abierto";
 import {
   construirPrimerCorreo,
+  construirRecordatorio,
   construirRespuestaInteres,
   type CapturaFicha,
 } from "@/src/lib/agent/email/mensajes";
@@ -41,6 +43,7 @@ import {
   hashMensaje,
   mismaRazonSocial,
   puedeEnviar,
+  puedeRecordar,
 } from "@/src/lib/agent/email/politica";
 import { enviarCorreoAgente } from "@/src/lib/agent/email/enviar";
 import type { MensajeCorreo } from "@/src/lib/agent/email/tipos";
@@ -63,7 +66,7 @@ function leerCaptura(procesoId: string): CapturaFicha | undefined {
 /** Competidores: contratos firmados desde esta fecha. */
 const DESDE_COMPETIDORES = "2022-01-01";
 
-type Finalidad = "inicial" | "respuesta";
+type Finalidad = "inicial" | "respuesta" | "recordatorio";
 interface Borrador {
   finalidad: Finalidad;
   procesoId: string;
@@ -81,6 +84,8 @@ interface RegistroEnvio {
   procesoId: string;
   nit: string;
   finalidad: Finalidad;
+  /** Envío de prueba al operador: no cuenta como contacto con la empresa. */
+  prueba?: boolean;
   idProveedor?: string;
   error?: string;
   en: string;
@@ -156,6 +161,8 @@ async function construir(
   let m: MensajeCorreo;
   if (finalidad === "inicial") {
     m = construirPrimerCorreo(proceso, empresa, antecedentes, leerCaptura(procesoId));
+  } else if (finalidad === "recordatorio") {
+    m = construirRecordatorio(proceso, empresa);
   } else {
     if (!clave)
       throw new Error("Falta --clave (palabra del objeto para buscar competidores, p. ej. PTAP)");
@@ -214,9 +221,10 @@ async function preparar(
     try {
       const { m, destinatario, tipoCorreo, identidadCoincide, nombresEnContratos } =
         await construir(finalidad, procesoId, nit, clave, pruebaPara);
-      const conCaptura = m.imagenes?.length
-        ? ""
-        : "SIN CAPTURA de la ficha (falta docs/agent/capturas/<id>.jpg)\n";
+      const conCaptura =
+        finalidad !== "inicial" || m.imagenes?.length
+          ? ""
+          : "SIN CAPTURA de la ficha (falta docs/agent/capturas/<id>.jpg)\n";
       const aviso =
         conCaptura +
         (identidadCoincide
@@ -288,8 +296,12 @@ async function enviar(
     identidadCoincide,
     identidadRevisada,
   });
-  if (!veredicto.ok) {
-    console.error(`BLOQUEADO: ${veredicto.motivo}`);
+  const recordar =
+    b.finalidad === "recordatorio" && !b.pruebaPara
+      ? puedeRecordar(leerRegistro(), b.procesoId, b.nit, new Date())
+      : { ok: true as const };
+  if (!veredicto.ok || !recordar.ok) {
+    console.error(`BLOQUEADO: ${veredicto.motivo ?? recordar.motivo}`);
     process.exitCode = 2;
     return;
   }
@@ -300,6 +312,7 @@ async function enviar(
     procesoId: b.procesoId,
     nit: b.nit,
     finalidad: b.finalidad,
+    ...(b.pruebaPara ? { prueba: true } : {}),
     ...(r.estado === "enviado" ? { idProveedor: r.idProveedor } : { error: r.error }),
     en: new Date().toISOString(),
   };
@@ -317,6 +330,16 @@ async function main() {
   if (cmd === "preparar")
     return preparar(
       "inicial",
+      req(a, "proceso"),
+      req(a, "nits")
+        .split(",")
+        .map((x) => x.trim()),
+      undefined,
+      typeof a.prueba === "string" ? a.prueba : undefined
+    );
+  if (cmd === "recordar")
+    return preparar(
+      "recordatorio",
       req(a, "proceso"),
       req(a, "nits")
         .split(",")
